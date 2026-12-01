@@ -31,7 +31,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;
   padding-block:12px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -89,82 +89,18 @@ svg.seat{width:1.9em;height:1.9em;vertical-align:-.55em;display:inline-block;ove
 header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:4px 0 10px}
 header.top h1{font-size:22px;letter-spacing:.06em}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
-body.playing{padding-block:6px;height:100dvh;overflow:hidden}
-body.playing .wrap{height:100%;max-width:1500px}
-#game{height:100%;display:flex;flex-direction:column;min-height:0}
-#game[hidden]{display:none}
-header.top{flex:none;flex-wrap:nowrap;padding:0 0 6px;gap:8px}
-header.top h1{font-size:18px;white-space:nowrap}
-.tools{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}
-.tools .btn{white-space:nowrap}
-.gamegrid{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:clamp(300px,calc((100dvh - 380px)*1.5),64%) minmax(360px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top side" "board side" "dock dock"}
+header.top{flex-wrap:wrap}
+.gamegrid{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-areas:"top top" "board hazard" "board roster" "dock dock" "log log"}
 #topinfo{grid-area:top;min-width:0}
-#game .hzstrip, #game .mtabs{display:none}
-#boardBox{grid-area:board;min-width:0;min-height:0;display:flex;flex-direction:column}
-.boardwrap{flex:1;min-height:0;display:flex;flex-direction:column}
-#board{flex:1 1 0;min-height:0;width:100%;display:block}
-#side{grid-area:side;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}
-#hazardBox, #rosterBox{flex:none}
-#logBox{flex:1 1 80px;min-height:60px;display:flex;flex-direction:column}
-#log{flex:1;min-height:0;max-height:none!important;overflow:auto}
-#game .card2{padding:8px 12px}
-#game .card2 h2{font-size:15px}
-#dock{grid-area:dock;min-width:0;max-height:44dvh;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr);grid-template-areas:"title title" "hand prompt";column-gap:14px;align-content:start}
-#dockTitle{grid-area:title;font-size:15px;margin-bottom:6px}
-#game .hand{grid-area:hand;min-height:0!important}
-#prompt{grid-area:prompt;margin-top:0!important;border-top:0!important;padding-top:0!important;border-left:1px dashed var(--line);padding-left:14px;min-width:0}
-#game .act{min-height:58px;padding:6px 10px}
-#game .acts{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
-.hand .empty,.hand>*:not(.pcard){flex:none;white-space:nowrap}
-#game .statbar{margin-bottom:6px}.days{margin-bottom:6px}
-#game .hzart{aspect-ratio:auto!important;height:clamp(56px,13dvh,130px);margin-top:6px;background-position:center 30%}
-#game .hz h3{font-size:19px}
-#game .kv{font-size:13px;margin-top:4px;gap:2px 10px}
-#game .flood{margin-top:6px;padding:5px 8px;font-size:13px}
-#game .pl{grid-template-columns:auto 1fr auto;padding:4px 8px;gap:2px 8px}
-#game .pl .pw{display:none}
-#game .pl .st{grid-column:3;flex-wrap:nowrap}
-#game .roster{gap:4px}
-#game .pl .nm b{font-size:15px}
-#game .ticker{padding:4px 10px;min-height:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:860px){
-  header.top h1{font-size:16px}
-  .gamegrid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "strip" "tabs" "stage" "dock";gap:6px}
-  #game .statbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}.statbar::-webkit-scrollbar{display:none}
-  #game .phase{font-size:14px;white-space:nowrap}
-  #game .days{margin-bottom:0}.days li{font-size:10px;padding:1px 0}.days li b{font-size:12px}
-  #game .hzstrip{grid-area:strip;display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:6px;background:var(--surface);padding:4px 8px;font-size:12.5px;line-height:1.35}
-  #game .hzstrip[hidden]{display:none}
-  #game .hzstrip b{font-family:var(--serif);font-size:15px;white-space:nowrap}
-  #game .hzstrip .t{min-width:0;flex:1}
-  #game .mtabs{grid-area:tabs;display:flex;gap:4px}
-  #game .mtabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 0;font-size:13px}
-  #game .mtabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-  #boardBox, #side{grid-area:stage}
-  #game[data-tab="board"] #side{display:none}
-  #game:not([data-tab="board"]) #boardBox{display:none}
-  #game[data-tab="hazard"] #rosterBox, #game[data-tab="hazard"] #logBox, #game[data-tab="roster"] #hazardBox, #game[data-tab="roster"] #logBox, #game[data-tab="log"] #hazardBox, #game[data-tab="log"] #rosterBox{display:none}
-  #logBox{flex:1 1 auto}
-  #side{overflow:auto}
-  #dock{display:block;max-height:42dvh;padding:6px 8px}
-  #dockTitle{font-size:14px;margin-bottom:4px}
-  #game .hand{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  #prompt{border-left:0;padding-left:0;margin-top:6px!important;border-top:1px dashed var(--line)!important;padding-top:6px!important}
-  #prompt .lead{font-size:13px;margin-bottom:4px}
-  #game .acts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  #game .act{min-height:48px;padding:5px 8px}.act b{font-size:14px}.act span{font-size:11.5px;line-height:1.3}
-  #game .hzart{height:clamp(56px,14dvh,110px)}
-  #game .act span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  #game .act{min-height:44px}
-  #dock{max-height:46dvh}
-  #game .pl .nm small{display:none}
-  #game .pl{padding:3px 8px}
-  #game .card2 h2{display:none}
-  #game .hand .pcard{width:66px;height:92px}
-  #game .hand .pcard.has-art .art{height:44px}
-  #game .hand .pcard .n{font-size:11.5px}
-  #game .hand .pcard .k{font-size:10px}
-}
+#game .hzstrip,#game .mtabs{display:none}
+#side{display:contents}
+#boardBox{grid-area:board;min-width:0}
+#hazardBox{grid-area:hazard;min-width:0}
+#rosterBox{grid-area:roster;min-width:0}
+#dock{grid-area:dock;min-width:0}
+#logBox{grid-area:log;min-width:0}
+@media (max-width:860px){.gamegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "board" "hazard" "dock" "roster" "log"}}
 .statbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .phase{font-family:var(--serif);font-weight:700;font-size:17px}
 .days{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 8px;padding:0;list-style:none}
@@ -174,7 +110,7 @@ header.top h1{font-size:18px;white-space:nowrap}
 .days li.now b{color:var(--accent-ink)}
 .days li.done{opacity:.5}
 .days li .jr{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.boardwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.boardwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin-top:4px}
 #board{display:block;width:100%;height:auto}
 #board text{font-family:var(--sans)}
 .lab rect{fill:#fbf6ea;fill-opacity:.88}
@@ -1342,7 +1278,11 @@ function renderHazard() {
     '<div class="flood">' + ic('wave') + '<span>' + (m === 0 ? '今晚洪水還不會淹到有人。' : '今晚洪水漲到第 <b>' + m + '</b> 層，還在第 ' + (m - 1) + ' 層以下的人會被淹沒。') + '</span></div>';
 }
 function renderRoster() {
-  $('#roster').innerHTML = G.players.map(p => {
+  /* 只顯示目前輪到的人 */
+  const shown = (G.turn && G.phase === 'actions' ? G.players.filter(p => p.id === G.turn.pid) : (viewer != null ? [G.players[viewer]] : [])).slice(0, 1);
+  $('#rosterBox h2').textContent = shown.length ? '輪到：' + shown[0].role.name : '隊伍';
+  if (!shown.length) { $('#roster').innerHTML = '<p class="dim">等待下一位行動。</p>'; return; }
+  $('#roster').innerHTML = shown.map(p => {
     const cur = G.turn && G.turn.pid === p.id && G.phase === 'actions';
     const gw = Math.min(p.goodwill, 6) + (p.goodwill > 6 ? '+' : '');
     let st = '<span class="badge">' + ic('up') + ' 第 ' + p.layer + ' 層</span><span class="badge">' + ic('cards') + ' ' + p.hand.length + ' 張</span><span class="badge">' + ic('heart') + ' ' + gw + '</span>';
@@ -1729,8 +1669,7 @@ function setTab(t) { $('#game').dataset.tab = t; document.querySelectorAll('#mta
 function showScreen(name) {
   $('#setup').hidden = name !== 'setup';
   $('#game').hidden = name !== 'game';
-  document.body.classList.toggle('playing', name === 'game');
-  if (name === 'game') setTab('board');
+    if (name === 'game') setTab('board');
   $('#lobby').hidden = name !== 'lobby';
 }
 
