@@ -1369,6 +1369,7 @@ function fitBoardView() {
 }
 /* 操作區分頁 */
 function setPTab(t) {
+  if ($('#game').dataset.ptab === t) return;
   $('#game').dataset.ptab = t;
   document.querySelectorAll('#ptabs button').forEach(b => { const on = b.dataset.ptab === t; b.setAttribute('aria-selected', String(on)); if (on) b.classList.remove('new'); });
   $('#pbody').scrollTop = 0;
@@ -2152,7 +2153,16 @@ $('#rulesBtn0').onclick = showRules; $('#rulesBtn').onclick = showRules;
 $('#dexBtn').onclick = showDex;
 document.querySelectorAll('#mtabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 document.querySelectorAll('#ptabs button').forEach(b => b.onclick = () => setPTab(b.dataset.ptab));
-new MutationObserver(() => { if ($('#prompt').children.length) setPTab('act'); }).observe($('#prompt'), { childList: true });
+new MutationObserver(() => {
+  if (!$('#prompt').children.length) return;
+  setPTab('act');
+  /* 新的選項出現時，若在可視範圍外就捲到選項；已經看得到就維持原位，不跳回手牌 */
+  requestAnimationFrame(() => {
+    const pb = $('#pbody'), pr = $('#prompt');
+    const top = pr.getBoundingClientRect().top - pb.getBoundingClientRect().top;
+    if (top < 0 || top > pb.clientHeight - 90) pb.scrollTop += top - 8;
+  });
+}).observe($('#prompt'), { childList: true });
 $('#hzStrip').onclick = () => setTab('hazard');
 $('#themeBtn0').onclick = toggleTheme; $('#themeBtn').onclick = toggleTheme;
 $('#quitBtn').onclick = () => { if (net.mode !== 'local') { modal({ title: '離開房間？', html: '<p>' + (net.mode === 'host' ? '你是房主，離開後這個房間會關閉，所有人都會斷線。' : '離開後你的角色會由電腦接手。') + '</p>', buttons: [{ label: '繼續玩', value: false }, { label: '離開', value: true, primary: true }] }).then(v => { if (v) leaveNet(); }); } else if (G && !G.over) { modal({ title: '離開這局？', html: '<p>目前的進度不會保留。</p>', buttons: [{ label: '繼續玩', value: false }, { label: '回設定', value: true, primary: true }] }).then(v => { if (v) showSetup(); }); } else showSetup(); };
