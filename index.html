@@ -254,6 +254,10 @@ button.pcard.has-art{padding:0 4px 5px}
 .spm text{font-size:6.3px;fill:#fff;stroke:rgba(10,30,30,.75);stroke-width:1.7px;paint-order:stroke;font-weight:600}
 .spm .rim{fill:none;stroke:#fff;stroke-width:1.3}
 .enl{display:block;font-size:12px;color:var(--muted);margin:1px 0 2px}.enl i{font-style:italic}
+.needhint{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font:500 13px var(--sans);color:var(--muted)}
+.needc{display:inline-flex;align-items:center;gap:2px;border-radius:5px;padding:1px 7px;font:700 13px var(--mono);color:var(--tagfg,#fff)}
+.needc .ic{width:13px;height:13px}
+.needc.ok{opacity:.45}
 .spimg{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
 .dex .sp2{display:flex;gap:10px;align-items:center}.dex .sp2 .spimg{width:56px;height:56px}
 .sp b{font-family:var(--serif);font-size:18px}
@@ -1478,7 +1482,17 @@ $('#hand').addEventListener('click', e => {
 /* ---------- 提示（輪到真人時） ---------- */
 function setPrompt(node) { $('#prompt').replaceChildren(node); }
 function clearPrompt() { ui.pick = null; ui.title = null; $('#prompt').replaceChildren(); }
-function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : '') + '<span style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">你的專長：' + esc(p.role.power) + '</span>'; }
+function needHint(p) {
+  if (!p || p.out || p.layer >= 5 || !p.hand) return '';
+  const nd = E.LAYERS[p.layer].need, have = { water: 0, warmth: 0, food: 0 };
+  p.hand.forEach(c => { if (c.icons) Object.keys(have).forEach(r => { have[r] += c.icons[r] || 0; }); });
+  const chips = ['water', 'warmth', 'food'].filter(r => nd[r] > 0).map(r => {
+    const ok = have[r] >= nd[r];
+    return '<span class="needc t-' + r + (ok ? ' ok' : '') + '" title="' + E.RES_NAME[r] + '：手上 ' + have[r] + '，需要 ' + nd[r] + '">' + ic(r) + have[r] + '/' + nd[r] + (ok ? '✓' : '') + '</span>';
+  }).join('');
+  return '<span class="needhint">搭第 ' + (p.layer + 1) + ' 層' + chips + '</span>';
+}
+function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : '') + needHint(p) + '<span style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">你的專長：' + esc(p.role.power) + '</span>'; }
 
 const PROMPTS = {
   turn: (req, p) => new Promise(res => {
