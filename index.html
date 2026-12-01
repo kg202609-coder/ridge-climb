@@ -181,6 +181,16 @@ button.pcard:hover:not(:disabled){transform:translateY(-3px)}
 button.pcard.has-art{padding:0 4px 5px}
 .pcard.sm.has-art .art{height:42px}
 .pcard.sm.has-art .g{font-size:11px;top:7px;left:3px}
+/* 手牌放大並置中，讓插圖看得清楚 */
+#dock .hand{justify-content:center;gap:12px;align-items:flex-start}
+#dock .hand .pcard{width:clamp(104px,12vw,150px);height:auto;aspect-ratio:5/7;padding:0 6px 8px;border-radius:10px}
+#dock .hand .pcard.has-art .art{height:62%;border-bottom:1px solid var(--line)}
+#dock .hand .pcard.has-art .g{font-size:clamp(15px,1.6vw,20px);top:9px;left:8px;padding:3px 5px}
+#dock .hand .pcard .n{font-size:clamp(14px,1.45vw,18px)}
+#dock .hand .pcard .k{font-size:clamp(11px,1.1vw,13px)}
+#dock .hand .empty{align-self:center}
+#dock .hand .handcount{flex:0 0 100%;text-align:center;font-size:13px;order:9}
+@media (max-width:520px){#dock .hand .pcard{width:calc((100% - 24px)/3);min-width:96px}}
 .pcard.back{background:repeating-linear-gradient(45deg,var(--accent-soft) 0 6px,var(--surface2) 6px 12px);justify-content:center;color:var(--muted)}
 .pcard.sm{width:62px;height:84px;padding-top:6px}
 .pcard.sm .g{font-size:20px;margin-top:5px}
@@ -1332,7 +1342,7 @@ function renderDock() {
     const sel = pick && pick.ids.has(c.id);
     const dis = pick && pick.only && !pick.only.has(c.id);
     return pick ? cardHTML(c, { sel: sel, disabled: dis }) : cardHTML(c, { static: true });
-  }).join('') + '<span class="dim" style="align-self:center;font-size:13px">' + viewP.hand.length + '／' + E.MAX_HAND + ' 張</span>';
+  }).join('') + '<span class="dim handcount">' + viewP.hand.length + '／' + E.MAX_HAND + ' 張</span>';
 }
 function render() {
   if (!G) return;
