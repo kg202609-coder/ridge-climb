@@ -1425,7 +1425,7 @@ $('#hand').addEventListener('click', e => {
 /* ---------- 提示（輪到真人時） ---------- */
 function setPrompt(node) { $('#prompt').replaceChildren(node); }
 function clearPrompt() { ui.pick = null; ui.title = null; $('#prompt').replaceChildren(); }
-function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : ''); }
+function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : '') + '<span style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">你的專長：' + esc(p.role.power) + '</span>'; }
 
 const PROMPTS = {
   turn: (req, p) => new Promise(res => {
