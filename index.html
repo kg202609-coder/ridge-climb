@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>末日上稜線</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#e8edec; --surface:#f6f8f7; --surface2:#dce5e3; --ink:#17282a; --muted:#546a6c; --line:#bccac8;
+  --accent:#1b6b68; --accent-ink:#ffffff; --accent-soft:#cfe5e2;
+  --water:#2a6f97; --warm:#c2571a; --food:#4b8630; --shelter:#58698a; --nav:#7a58a6; --aid:#be3a2b; --trap:#3d4249;
+  --good:#2a7a4b; --bad:#b23b2c; --gold:#b8860b; --flood:rgba(42,111,151,.5); --floodline:#1f5d85;
+  --z0:#8a9a96; --z1:#b7cdab; --z2:#a6c3b6; --z3:#9bb3b9; --z4:#c5cfd4; --z5:#e6edf1; --hut:#6b5844;
+  --shadow:0 1px 2px rgba(20,40,40,.12),0 6px 18px rgba(20,40,40,.08);
+  --serif:'Noto Serif TC','Songti TC','PMingLiU',serif; --sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1617; --surface:#162123; --surface2:#1e2d2f; --ink:#e3ece9; --muted:#93a9a8; --line:#2c4144;
+  --accent:#5fc0b6; --accent-ink:#08201e; --accent-soft:#1c3a38;
+  --water:#5aa9d6; --warm:#f08a4b; --food:#8cc46a; --shelter:#9db0cf; --nav:#b79be0; --aid:#ee7a6c; --trap:#aab2ba;
+  --good:#6fd39a; --bad:#f08a7c; --gold:#e0b84a; --flood:rgba(70,150,200,.42); --floodline:#6db8e4;
+  --z0:#3b4a47; --z1:#2c4337; --z2:#2c4540; --z3:#2b4046; --z4:#34444c; --z5:#46586a; --hut:#a38b6c;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1617; --surface:#162123; --surface2:#1e2d2f; --ink:#e3ece9; --muted:#93a9a8; --line:#2c4144;
+  --accent:#5fc0b6; --accent-ink:#08201e; --accent-soft:#1c3a38;
+  --water:#5aa9d6; --warm:#f08a4b; --food:#8cc46a; --shelter:#9db0cf; --nav:#b79be0; --aid:#ee7a6c; --trap:#aab2ba;
+  --good:#6fd39a; --bad:#f08a7c; --gold:#e0b84a; --flood:rgba(70,150,200,.42); --floodline:#6db8e4;
+  --z0:#3b4a47; --z1:#2c4337; --z2:#2c4540; --z3:#2b4046; --z4:#34444c; --z5:#46586a; --hut:#a38b6c;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;
+  padding-block:12px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.3;text-wrap:balance}
+p{margin:0}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 14px;font-weight:500;min-height:38px}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.45}
+.btn.sm{padding:3px 10px;min-height:30px;font-size:13px}
+.seat{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;color:#fff;font:600 .8em var(--mono);flex:none}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:var(--surface2);font-size:13px;white-space:nowrap}
+
+/* ---------- setup ---------- */
+#setup{max-width:760px;margin:0 auto;padding-top:20px}
+.hero{position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,var(--z5),var(--z3) 55%,var(--z1));padding:28px 24px 0;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(34px,8vw,54px);letter-spacing:.08em;color:#12292b}
+.hero .sub{color:#2c4749;font-size:14px;letter-spacing:.2em;margin-top:2px}
+.hero svg.ridge{display:block;width:100%;height:auto;margin-top:12px}
+:root[data-theme="dark"] .hero h1,:root:not([data-theme="light"]) .hero h1{}
+.story{margin-top:18px;font-family:var(--serif);font-size:16px;line-height:1.95;color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow)}
+.setup-grid{display:grid;gap:16px;margin-top:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:6px 14px;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.seatrow{padding:8px 0;border-top:1px dashed var(--line)}
+.seatrow:first-of-type{border-top:0}
+.hint{color:var(--muted);font-size:13px}
+.startbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ---------- lobby ---------- */
+.lobbywrap{max-width:560px;margin:0 auto;padding-top:28px}
+.lobbywrap h2{font-size:26px;margin-bottom:6px}
+.stackp{display:grid;gap:12px;margin-top:12px}
+.lab{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.inp{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;width:100%}
+.code{font-size:clamp(36px,12vw,56px);font-weight:600;letter-spacing:.25em;margin:6px 0;color:var(--accent)}
+.errmsg{color:var(--bad);margin:8px 0}
+/* ---------- game ---------- */
+header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:4px 0 10px}
+header.top h1{font-size:22px;letter-spacing:.06em}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.gamegrid{display:grid;gap:14px;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-areas:"board hazard" "board roster" "dock dock" "log log"}
+@media (max-width:860px){.gamegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "hazard" "dock" "roster" "log"}}
+#boardBox{grid-area:board;min-width:0}
+#hazardBox{grid-area:hazard;min-width:0}
+#rosterBox{grid-area:roster;min-width:0}
+#dock{grid-area:dock;min-width:0}
+#logBox{grid-area:log;min-width:0}
+.statbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.phase{font-family:var(--serif);font-weight:700;font-size:17px}
+.days{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 8px;padding:0;list-style:none}
+.days li{border:1px solid var(--line);border-radius:6px;background:var(--surface);text-align:center;padding:3px 0 2px;font-size:11px;line-height:1.3;position:relative;color:var(--muted)}
+.days li b{display:block;font:600 14px var(--mono);color:var(--ink)}
+.days li.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.days li.now b{color:var(--accent-ink)}
+.days li.done{opacity:.5}
+.days li .jr{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.boardwrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+#board{display:block;width:100%;height:auto}
+#board text{font-family:var(--sans)}
+.bl{font-size:12px;font-weight:700;fill:var(--ink)}
+.bs{font-size:10px;fill:var(--muted)}
+.tok{transition:transform .6s cubic-bezier(.3,.8,.3,1),opacity .4s}
+.tok circle.body{stroke:var(--surface);stroke-width:2}
+.tok text{fill:#fff;font:600 11px var(--mono);text-anchor:middle;dominant-baseline:central}
+.tok .ring{fill:none;stroke:var(--gold);stroke-width:2.5;opacity:0}
+.tok.bed .ring{opacity:1}
+.tok .risk{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:3 3;opacity:0}
+.tok.risk .risk{opacity:1;animation:spin 6s linear infinite;transform-origin:0 0}
+.tok.gone{opacity:0}
+.tok.cur circle.body{stroke:var(--ink)}
+#waterG{transition:transform 1.1s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticker{padding:8px 12px;border-top:1px solid var(--line);font-size:14px;min-height:42px;background:var(--surface2)}
+.card2{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:var(--shadow)}
+.card2 h2{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hz{border-left:5px solid var(--bad);padding-left:12px}
+.hz h3{font-size:22px;display:flex;align-items:center;gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:8px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.tagc{display:inline-flex;align-items:center;gap:3px;border-radius:4px;padding:0 7px;font-size:13px;font-weight:700;color:#fff;margin-right:4px}
+.t-water{background:var(--water)}.t-warmth{background:var(--warm)}.t-food{background:var(--food)}.t-shelter{background:var(--shelter)}.t-nav{background:var(--nav)}.t-aid{background:var(--aid)}.t-trap{background:var(--trap)}
+:root:not([data-theme="light"]) .tagc{--tc:#08141a}
+.tagc{color:var(--tagfg,#fff)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tagc{color:#0c1618}}
+:root[data-theme="dark"] .tagc{color:#0c1618}
+.flood{margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:14px;display:flex;gap:8px;align-items:center}
+.roster{display:grid;gap:6px}
+.pl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--surface)}
+.pl.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.pl.out{opacity:.5}
+.pl .nm b{font-family:var(--serif);font-size:16px}
+.pl .nm small{color:var(--muted);margin-left:6px}
+.pl .pw{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.4}
+.pl .st{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;border-radius:4px;padding:0 6px;border:1px solid var(--line)}
+.badge.gold{border-color:var(--gold);color:var(--gold);font-weight:700}
+.badge.bad{border-color:var(--bad);color:var(--bad)}
+
+/* dock */
+#dock{border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow);padding:14px}
+#dockTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--serif);font-weight:700;font-size:17px;margin-bottom:8px}
+.hand{display:flex;gap:8px;flex-wrap:wrap;min-height:112px;align-items:flex-start}
+.hand .empty{color:var(--muted);align-self:center;font-size:14px}
+.pcard{width:84px;height:116px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px 6px;text-align:center;position:relative;overflow:hidden;flex:none;transition:transform .15s}
+.pcard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--cc,var(--muted))}
+.pcard .g{display:flex;gap:2px;color:var(--cc,var(--ink));font-size:26px;line-height:1;margin-top:8px}
+.pcard .n{font-weight:700;font-size:13px;line-height:1.25}
+.pcard .k{font-size:11px;color:var(--muted);line-height:1.25}
+.pcard.c-water{--cc:var(--water)}.pcard.c-warmth{--cc:var(--warm)}.pcard.c-food{--cc:var(--food)}.pcard.c-shelter{--cc:var(--shelter)}.pcard.c-nav{--cc:var(--nav)}.pcard.c-aid{--cc:var(--aid)}.pcard.c-trap{--cc:var(--trap)}
+.pcard.trap{background:repeating-linear-gradient(135deg,var(--surface2) 0 8px,var(--surface) 8px 16px)}
+button.pcard{padding:8px 4px 6px}
+button.pcard:disabled{opacity:.5}
+button.pcard:hover:not(:disabled){transform:translateY(-3px)}
+.pcard.sel{outline:3px solid var(--accent);outline-offset:1px;transform:translateY(-6px)}
+.pcard.back{background:repeating-linear-gradient(45deg,var(--accent-soft) 0 6px,var(--surface2) 6px 12px);justify-content:center;color:var(--muted)}
+.pcard.sm{width:62px;height:84px;padding-top:6px}
+.pcard.sm .g{font-size:20px;margin-top:5px}
+.pcard.sm .n{font-size:11px}
+.pcard.sm .k{display:none}
+.hide-hand{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);width:100%;text-align:center}
+#prompt{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;min-height:20px}
+#prompt .lead{margin-bottom:8px;font-size:14.5px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px}
+.act{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-height:76px}
+.act b{font-family:var(--serif);font-size:16px}
+.act span{font-size:12.5px;color:var(--muted);line-height:1.45}
+.act em{font-style:normal;display:block;color:var(--accent);font-weight:500}
+.act em.why{color:var(--bad)}
+.act:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.act:disabled{opacity:.72}
+.act.quiet{min-height:0;justify-content:center}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);text-align:left}
+.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.opt .cards{display:flex;gap:6px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cardsrow{display:flex;gap:8px;flex-wrap:wrap}
+.mkv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dim{color:var(--muted)}
+.thinking{color:var(--muted);font-size:14px}
+.thinking::after{content:"…";animation:blink 1s steps(3) infinite}
+@keyframes blink{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+
+/* log */
+#log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:13.5px}
+#log li{padding:3px 0;border-bottom:1px dotted var(--line);display:flex;gap:8px}
+#log li i{font:500 11px var(--mono);color:var(--muted);font-style:normal;flex:none;padding-top:2px}
+#log li.good{color:var(--good)}#log li.bad{color:var(--bad)}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(8,18,20,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.ov[hidden]{display:none}
+.ov.info{z-index:60}
+.dlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:620px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h2{font-size:24px;margin-bottom:4px}
+.dlg .eyebrow{font:500 12px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.dlg .body{display:grid;gap:12px;margin-top:10px}
+.dlg .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.story-box{font-family:var(--serif);line-height:1.9;border-left:4px solid var(--gold);padding-left:14px}
+.rulebox{background:var(--surface2);border-radius:6px;padding:8px 12px;font-size:14px}
+.tipbox{background:var(--accent-soft);border-radius:6px;padding:9px 12px;font-size:14.5px}
+.tipbox b{display:block;font-size:12px;letter-spacing:.12em;margin-bottom:2px;color:var(--accent)}
+.lines{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.lines li{display:flex;gap:8px;align-items:flex-start}
+.lines li.good{color:var(--good)}.lines li.bad{color:var(--bad)}
+.sp{display:grid;gap:8px}
+.sp div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--surface2)}
+.sp b{font-family:var(--serif);font-size:18px}
+.rolegrid{display:grid;gap:8px}
+.rolegrid div{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.rolegrid .why{grid-column:2;font-size:13.5px;color:var(--muted)}
+.rolegrid .pw{grid-column:2;font-size:13.5px}
+table.res{width:100%;border-collapse:collapse;font-size:14px}
+table.res th,table.res td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
+.scroll-x{overflow-x:auto}
+.epi{font-family:var(--serif);font-size:14.5px;line-height:1.8;color:var(--ink)}
+.dex{display:grid;gap:8px}
+.dex .lv{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.dex .lv.lock{opacity:.5}
+.dex .lv h3{font-size:16px}
+.dex .sp2{margin-top:6px;font-size:14px}
+.dex .sp2 b{font-family:var(--serif)}
+.rules h3{font-size:17px;margin:14px 0 4px}
+.rules ul{margin:4px 0;padding-left:20px}
+.rules li{margin:2px 0}
+.rules table{border-collapse:collapse;font-size:13.5px;width:100%}
+.rules td,.rules th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.foot-note{font-size:12.5px;color:var(--muted);margin-top:24px;line-height:1.6}
+@media (max-width:520px){
+  .pcard{width:72px;height:104px}.pcard .g{font-size:22px}
+  .hero{padding:22px 16px 0}
+  .dlg{padding:18px 16px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3C12 3 5.5 10.2 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 3 12 3z"/></symbol>
+    <symbol id="i-warmth" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2 0 2 1 2.6 1.8 2.6C10.6 9 11 6 12 3z"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 21V8M12 8c-3 0-4-2-4-4 3 0 4 1.5 4 4zM12 8c3 0 4-2 4-4-3 0-4 1.5-4 4zM12 14c-3 0-4-2-4-4 3 0 4 1.5 4 4zM12 14c3 0 4-2 4-4-3 0-4 1.5-4 4z"/></symbol>
+    <symbol id="i-shelter" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 1-4 0"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-aid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-trap" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></symbol>
+    <symbol id="i-hut" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 19l7-12 4 7 2-3 5 8z"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9c3-3 5 3 8 0s5 3 8 0 3 0 4 0M2 15c3-3 5 3 8 0s5 3 8 0 3 0 4 0"/></symbol>
+  </defs>
+</svg>
+
+</head><body>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<div class="wrap">
+
+<!-- ================= 設定畫面 ================= -->
+<main id="setup">
+  <div class="hero">
+    <h1>末日上稜線</h1>
+    <div class="sub">一款關於山、水與人的合作求生卡牌遊戲</div>
+    <svg class="ridge" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 90V62L70 40l50 22 80-46 70 40 60-24 90 50 70-30 110 46V90z" fill="var(--z1)"/>
+      <path d="M0 90V74l90-26 60 20 90-38 90 44 80-30 190 46V90z" fill="var(--z0)" opacity=".75"/>
+    </svg>
+  </div>
+
+  <div class="setup-grid">
+    <p class="story">凌晨三點，手機同時響起警報。大雨連下了九天，水庫開始洩洪，平原一寸一寸被淹沒。收音機沙沙作響：「……稜線山屋……尚有床位……請往高處走……」<br>你們互不相識，卻都往同一座山走。水每天都漲得更高，而山屋的床位，永遠比人少一張。</p>
+
+    <section class="panel" id="modePanel" hidden>
+      <div class="row"><h2 style="font-size:18px">遊玩方式</h2><div class="seg" role="group" aria-label="遊玩方式" id="playSeg"></div></div>
+      <p class="hint" id="playHint" style="margin-top:6px"></p>
+    </section>
+    <div id="localPanels" class="setup-grid" style="margin-top:0">
+    <section class="panel" aria-labelledby="sh1">
+      <div class="row"><h2 id="sh1" style="font-size:18px">玩家</h2>
+        <div class="seg" role="group" aria-label="人數" id="cntSeg"></div></div>
+      <div id="seatRows" style="margin-top:8px"></div>
+      <p class="hint" id="seatHint" style="margin-top:6px"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="sh2">
+      <div class="row"><h2 id="sh2" style="font-size:18px">難度</h2>
+        <div class="seg" role="group" aria-label="難度" id="modeSeg"></div></div>
+      <p class="hint" id="modeHint" style="margin-top:6px"></p>
+    </section>
+    </div>
+
+    <div class="startbar">
+      <button class="btn primary" id="startBtn" style="font-size:17px;padding:10px 26px">出發上山</button>
+      <button class="btn" id="rulesBtn0">看規則</button>
+      <button class="btn" id="themeBtn0">切換明暗</button>
+    </div>
+    <p class="foot-note">網頁版以「同一台裝置輪流操作」為主：每個座位可以是真人或電腦，多位真人時，換人前會先蓋住手牌。學習內容（山難處置、各海拔的台灣原生動植物）為遊戲化簡化版，正式使用前請對照林業及自然保育署、國家公園署等官方資料再確認。</p>
+  </div>
+</main>
+
+<!-- ================= 連線大廳 ================= -->
+<main id="lobby" hidden>
+  <div class="lobbywrap"><div id="lobbyBody"></div></div>
+</main>
+
+<!-- ================= 遊戲畫面 ================= -->
+<main id="game" hidden>
+  <header class="top">
+    <h1>末日上稜線</h1>
+    <div class="tools">
+      <button class="btn sm" id="rulesBtn">規則</button>
+      <button class="btn sm" id="dexBtn">山林圖鑑</button>
+      <button class="btn sm" id="speedBtn" aria-pressed="false">速度：一般</button>
+      <button class="btn sm" id="themeBtn">明／暗</button>
+      <button class="btn sm" id="quitBtn">回設定</button>
+    </div>
+  </header>
+
+  <div class="gamegrid">
+    <section id="boardBox" aria-label="山與洪水">
+      <div class="statbar" id="statbar"></div>
+      <ol class="days" id="days" aria-label="八天進度與洪水線"></ol>
+      <div class="boardwrap">
+        <svg id="board" viewBox="0 -12 400 348" role="img" aria-label="山的五個海拔層與上漲的洪水"></svg>
+        <div class="ticker" id="ticker" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="hazardBox" class="card2" aria-label="今日危險"></section>
+    <section id="rosterBox" class="card2" aria-label="隊伍"><h2>隊伍</h2><div class="roster" id="roster" style="margin-top:8px"></div></section>
+
+    <section id="dock" aria-label="我的手牌與行動">
+      <div id="dockTitle"></div>
+      <div class="hand" id="hand"></div>
+      <div id="prompt"></div>
+    </section>
+
+    <section id="logBox" class="card2" aria-label="戰況紀錄"><h2>戰況紀錄</h2><ul id="log" style="margin-top:8px"></ul></section>
+  </div>
+</main>
+</div>
+
+<div class="ov" id="modal" hidden></div>
+<div class="ov info" id="info" hidden></div>
+
+<script>
+/* 末日上稜線 — 遊戲引擎（純邏輯，不碰 DOM）。規則依 v0.4 規則書。 */
+(function (root) {
+'use strict';
+
+const MAX_HAND = 6, DAYS = 8, PER_DAY = 3, SUPPLY_DRAW = 3;
+const MIN_SAFE = [0, 0, 1, 1, 2, 3, 4, 5];
+const TAG_NAME = { water: '水', warmth: '保暖', food: '糧食', shelter: '避風雨', nav: '導航', aid: '急救' };
+const RES_NAME = { water: '水', warmth: '保暖', food: '糧食' };
+
+const LAYERS = [
+  { zone: '低山闊葉林', alt: '0–1,500 m', need: { water: 1, warmth: 0, food: 1 }, species: [
+    { name: '台灣獼猴', fact: '台灣特有種，是台灣唯一的原生非人靈長類，成群生活在低到中海拔的山林。' },
+    { name: '樟樹', fact: '低海拔闊葉林常見的大樹，整棵樹有樟腦的香氣，過去是台灣重要的樟腦原料。' } ] },
+  { zone: '中山霧林', alt: '1,500–2,500 m', need: { water: 1, warmth: 1, food: 1 }, species: [
+    { name: '紅檜', fact: '台灣特有的針葉大樹，長在中海拔多霧的山區，壽命可以超過一千年。' },
+    { name: '山羌', fact: '台灣原生的小型鹿，受驚時會發出像狗叫的聲音，所以又叫「吠鹿」。' } ] },
+  { zone: '亞高山針葉林', alt: '2,500–3,100 m', need: { water: 1, warmth: 2, food: 1 }, species: [
+    { name: '台灣冷杉', fact: '台灣特有的針葉樹，在高海拔涼冷的山區成片生長，是森林界線附近的代表樹種。' },
+    { name: '台灣黑熊', fact: '台灣體型最大的食肉動物，胸前常有白色或淡黃色的 V 字斑紋，是受保護的野生動物。' } ] },
+  { zone: '高山草坡與岩屑坡', alt: '3,100–3,600 m', need: { water: 2, warmth: 1, food: 1 }, species: [
+    { name: '玉山箭竹', fact: '高山草坡上成片生長的矮竹，是台灣高山草原的代表植物之一。' },
+    { name: '水鹿', fact: '台灣體型最大的鹿科動物，常在高山草坡與森林邊緣活動。' } ] },
+  { zone: '稜線寒原', alt: '3,600 m 以上', need: { water: 2, warmth: 2, food: 1 }, species: [
+    { name: '玉山圓柏', fact: '生長在森林界線以上的高山地帶，樹形常被強風塑成低矮的灌木狀。' },
+    { name: '玉山杜鵑', fact: '高山稜線與草坡常見的杜鵑，春末到夏初開花，是登山客熟悉的高山花朵。' } ] }
+];
+
+const ROLES = [
+  { id: 'chen', name: '老陳', title: '前登山嚮導', why: '退休後仍愛爬山，洪水來時正在整理步道。', power: '不受「迷路」影響' },
+  { id: 'fang', name: '阿芳', title: '護理師', why: '下夜班的路上，被洪水逼著往山上走。', power: '化解「失溫」時，只要打出〔保暖〕即可' },
+  { id: 'lin', name: '小林', title: '氣象站技術員', why: '駐守山區氣象站，最後一個離開。', power: '每天日出翻出危險牌後，偷看下一張危險牌' },
+  { id: 'kai', name: '阿凱', title: '外送員', why: '送完最後一單才發現街上淹水了。', power: '「搜索」最多可以翻 4 張' },
+  { id: 'teacher', name: '林老師', title: '退休教師', why: '背著學生的登山日誌，想把它們帶出去。', power: '每天第一次「幫助」多得 1 善意點' }
+];
+
+const EPILOGUE = {
+  chen: {
+    bed: '老陳在山屋角落坐下，數了數門口的腳印。他說：「這條路我走了三十年，今天才知道它這麼長。」',
+    hero: '老陳把床位讓出去，裹著求生毯坐在門外。天亮時有人遞給他一杯熱水，說：「你是第一個教我看地圖的人。」',
+    out: '洪水沒有等他。但他沿路留下的路標，後來讓兩個迷路的人走回了正確的方向。' },
+  fang: {
+    bed: '阿芳在角落找到一張空床，先替隔壁發抖的人量了脈搏，才讓自己躺下。她說：「夜班八小時都撐過來了，今晚也行。」',
+    hero: '阿芳把床位讓出去，抱著毯子坐在門邊，繼續替每個人量脈搏。天亮時，有人把自己的熱湯分了一半給她。',
+    out: '洪水沒有等她。但她一路教大家的「發抖、說話含糊就是失溫」，後來救了兩個人。' },
+  lin: {
+    bed: '小林一進山屋就架起無線電，對著沙沙聲說：「這裡是稜線山屋，我們到了。」沒有人回應，他還是把座標念了三遍。',
+    hero: '小林把床位讓出去，在門口守了一夜的無線電。天快亮時，收音機裡終於傳來一個陌生的聲音：「收到。」',
+    out: '洪水沒有等他。但他最後一次回報的天氣紀錄，讓後面的人避開了最糟的那一天。' },
+  kai: {
+    bed: '阿凱把最後一份外送餐盒放在桌上，笑著說：「這單算我請客，不收運費。」山屋裡第一次有人笑出聲。',
+    hero: '阿凱把床位讓出去，坐在門檻上數著口袋裡的零錢。天亮時有人遞來一份熱食：「這單我請。」',
+    out: '洪水沒有等他。但他在每個岔路口留下的箭頭，讓後面的人再也沒有走錯。' },
+  teacher: {
+    bed: '林老師把學生的登山日誌放在枕邊，輕輕翻到最後一頁。他說：「這一頁，我們一起寫。」',
+    hero: '林老師把床位讓出去，坐在門邊翻著日誌，替每個人記下今天的名字。天亮時，有人在最後一頁寫下：「謝謝老師。」',
+    out: '洪水沒有等他。但那本被好好包起來的日誌，最後被別人帶出了山，每一頁都還是乾的。' }
+};
+
+const ENDINGS = {
+  lone: { id: 'lone', title: '孤峰', text: '山屋很安靜，所有人各睡各的，沒有人說話。' },
+  along: { id: 'along', title: '同行', text: '有人遲到，有人讓位，這一夜山屋比想像中擠，也比想像中暖。' },
+  dawn: { id: 'dawn', title: '曙光', text: '天亮時，稜線上有人揮手，後面還有人正在往上爬。' }
+};
+
+const JOURNAL = {
+  1: { title: '最後的廣播', text: '收音機沙沙作響：「……稜線山屋……尚有床位……請往高處走……」訊號斷了。你們不認識彼此，但水已經漫過了停車場。', rule: '宣布床位數，每人抽 1 張補給牌。' },
+  3: { title: '受傷的登山客', text: '山徑旁，有位登山客抱著腳踝坐在石頭上，背包很重，補給也快用完了。你們都很累。', rule: '已完成第 1–3 層的玩家各自選擇：交出 1 張手牌（善意點 +2），或無視。' },
+  5: { title: '廢棄的補給箱', text: '霧散開的瞬間，路旁出現一個被雨水沖刷過的補給箱，上面寫著「山友互助」。裡面的東西，夠不夠分？', rule: '完成層數最高的玩家從探索牌堆頂拿 3 張（不含陷阱），可全拿或分給別人（每分出 1 張，得 1 善意點）。' },
+  7: { title: '屋頂倒塌', text: '無線電裡傳來聲音：「山屋東側屋頂受損，部分床位無法使用……」沒有人說話。', rule: '移除 1 枚尚未被取走的床位硬幣（沒有則無效）。2 人局不使用。' }
+};
+
+const HAZARDS = {
+  hypothermia: { name: '失溫', scene: '風大濕冷，發抖、說話含糊', who: '完成第 3 層以上', penalty: 'back', tip: '失溫要「保暖加擋風雨」一起做，只穿厚衣服不夠。' },
+  altitude: { name: '高山症', scene: '頭痛、噁心、走路不穩', who: '完成第 4 層以上', penalty: 'back', tip: '高山症的處置是停止上升，而不是硬撐。' },
+  lost: { name: '迷路', scene: '濃霧中看不到路標', who: '完成第 1–3 層', penalty: 'discard', tip: '迷路時靠地圖定位，不亂走。' },
+  dehydration: { name: '脫水', scene: '口乾、頭暈、腳步變慢', who: '所有人', penalty: 'discard', tip: '水要少量多次補充，不要等到口渴才喝。' },
+  injury: { name: '受傷', scene: '扭傷或跌倒', who: '完成第 2 層以上', penalty: 'discard', tip: '小傷要立刻處理，急救包要放在拿得到的地方。' },
+  storm: { name: '暴風雨', scene: '突然大雨強風', who: '所有人', penalty: 'discard', tip: '雨具要放在背包最容易拿的地方。' }
+};
+const HAZARD_NEED = { hypothermia: ['warmth', 'shelter'], altitude: [], lost: ['nav'], dehydration: ['water'], injury: ['aid'], storm: ['shelter'] };
+
+/* ---------- 基本工具 ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rng) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+const DECK_CFG = { blanket: 2, coat: 2, map: 2, aid: 2, trapEach: 2, sBlanket: 2, sCoat: 3, sMap: 2, sAid: 3, draw: 5, keep: 3, sRes: 3 };
+function buildDecks(rng, cfg) {
+  cfg = Object.assign({}, DECK_CFG, cfg || {});
+  let id = 0;
+  const card = o => Object.assign({ id: ++id }, o);
+  const supply = [], explore = [], hazards = [];
+  for (let i = 0; i < 8; i++) {
+    supply.push(card({ deck: 'supply', kind: 'supply', name: '水', glyphs: ['water'], tags: ['water'], icons: { water: 1 } }));
+    supply.push(card({ deck: 'supply', kind: 'supply', name: '保暖', glyphs: ['warmth'], tags: ['warmth'], icons: { warmth: 1 } }));
+    supply.push(card({ deck: 'supply', kind: 'supply', name: '糧食', glyphs: ['food'], tags: ['food'], icons: { food: 1 } }));
+  }
+  const rep = (n, f) => { for (let i = 0; i < n; i++) explore.push(card(f())); };
+  const srep = (n, f) => { for (let i = 0; i < n; i++) supply.push(card(f())); };
+  srep(cfg.sRes, () => ({ deck: 'supply', kind: 'supply', name: '水', glyphs: ['water'], tags: ['water'], icons: { water: 1 } }));
+  srep(cfg.sRes, () => ({ deck: 'supply', kind: 'supply', name: '保暖', glyphs: ['warmth'], tags: ['warmth'], icons: { warmth: 1 } }));
+  srep(cfg.sRes, () => ({ deck: 'supply', kind: 'supply', name: '糧食', glyphs: ['food'], tags: ['food'], icons: { food: 1 } }));
+  srep(cfg.sBlanket, () => ({ deck: 'supply', kind: 'counter', name: '求生毯', glyphs: ['warmth', 'shelter'], tags: ['warmth', 'shelter'] }));
+  srep(cfg.sCoat, () => ({ deck: 'supply', kind: 'counter', name: '雨衣', glyphs: ['shelter'], tags: ['shelter'] }));
+  srep(cfg.sMap, () => ({ deck: 'supply', kind: 'counter', name: '地圖與指北針', glyphs: ['nav'], tags: ['nav'] }));
+  srep(cfg.sAid, () => ({ deck: 'supply', kind: 'counter', name: '急救包', glyphs: ['aid'], tags: ['aid'] }));
+  rep(2, () => ({ deck: 'explore', kind: 'boost', name: '保暖外套', glyphs: ['warmth', 'warmth'], tags: ['warmth'], icons: { warmth: 2 } }));
+  rep(2, () => ({ deck: 'explore', kind: 'boost', name: '水袋', glyphs: ['water', 'water'], tags: ['water'], icons: { water: 2 } }));
+  rep(2, () => ({ deck: 'explore', kind: 'boost', name: '行動糧', glyphs: ['food', 'food'], tags: ['food'], icons: { food: 2 } }));
+  rep(cfg.blanket, () => ({ deck: 'explore', kind: 'counter', name: '求生毯', glyphs: ['warmth', 'shelter'], tags: ['warmth', 'shelter'] }));
+  rep(cfg.coat, () => ({ deck: 'explore', kind: 'counter', name: '雨衣', glyphs: ['shelter'], tags: ['shelter'] }));
+  rep(cfg.map, () => ({ deck: 'explore', kind: 'counter', name: '地圖與指北針', glyphs: ['nav'], tags: ['nav'] }));
+  rep(cfg.aid, () => ({ deck: 'explore', kind: 'counter', name: '急救包', glyphs: ['aid'], tags: ['aid'] }));
+  [['落石', '山壁鬆動，石頭擦身而過'], ['泥濘', '每一步都陷進泥裡'], ['濃霧', '三步之外什麼也看不見'], ['倒木', '風雨過後，路被擋住了']].forEach(t => {
+    rep(cfg.trapEach, () => ({ deck: 'explore', kind: 'trap', name: t[0], flavor: t[1], glyphs: ['trap'], tags: [] }));
+  });
+  Object.keys(HAZARDS).forEach(k => { hazards.push({ id: ++id, type: k }); hazards.push({ id: ++id, type: k }); });
+  shuffle(supply, rng); shuffle(explore, rng); shuffle(hazards, rng);
+  return { supply, explore, hazards: hazards.slice(0, 8) };
+}
+
+function newGame(opts) {
+  const seats = opts.seats;
+  const rng = mulberry32(opts.seed != null ? opts.seed : (Math.random() * 4294967296) >>> 0);
+  const decks = buildDecks(rng, opts.cfg);
+  const roles = shuffle(ROLES.slice(), rng);
+  const n = seats.length;
+  const players = seats.map((s, i) => ({
+    id: i, role: roles[i], bot: !!s.bot, hand: [], layer: 0, goodwill: 0,
+    out: false, outWhy: '', bed: false, hero: false, builtToday: false, helpToday: 0, stormOk: null
+  }));
+  const beds = n === 2 ? 2 : n - 1;
+  const G = {
+    rng, n, players, npc: n === 2 ? { layer: 0, bed: false, boost: 0 } : null,
+    day: 0, round: 0, phase: 'setup', start: Math.floor(rng() * n),
+    beds, bedsTotal: beds, bedsLost: 0,
+    supply: decks.supply, supplyDiscard: [], explore: decks.explore, exploreDiscard: [],
+    hazards: decks.hazards, today: null, preview: null,
+    log: [], turn: null, over: false, result: null, actions: 0, penalty: opts.easy ? 1 : 2,
+    supplyDraw: Object.assign({}, DECK_CFG, opts.cfg || {}).draw, supplyKeep: Object.assign({}, DECK_CFG, opts.cfg || {}).keep
+  };
+  players.forEach(p => p.hand.push(...draw(G, 'supply', 3)));
+  return G;
+}
+
+function log(G, text, kind) { G.log.push({ day: G.day, text: text, kind: kind || 'info' }); if (G.log.length > 300) G.log.shift(); }
+
+function draw(G, deck, n) {
+  const out = [], pile = G[deck], disc = G[deck + 'Discard'];
+  for (let i = 0; i < n; i++) {
+    if (pile.length === 0 && disc.length > 0) {
+      shuffle(disc, G.rng); pile.push(...disc.splice(0));
+      if (G.day) log(G, (deck === 'supply' ? '補給牌堆' : '探索牌堆') + '用完了，棄牌堆洗回成新牌堆。', 'info');
+    }
+    if (pile.length === 0) break;
+    out.push(pile.pop());
+  }
+  return out;
+}
+function discardCard(G, c) { G[c.deck + 'Discard'].push(c); }
+function takeFromHand(p, ids) {
+  const out = [];
+  ids.forEach(id => { const i = p.hand.findIndex(c => c.id === id); if (i >= 0) out.push(p.hand.splice(i, 1)[0]); });
+  return out;
+}
+const names = cs => cs.map(c => c.name).join('、');
+const alive = G => G.players.filter(p => !p.out);
+function seatOrder(G) { const r = []; for (let k = 0; k < G.n; k++) r.push(G.players[(G.start + k) % G.n]); return r; }
+
+/* ---------- 規則判斷 ---------- */
+function findPayment(hand, need) {
+  const cs = hand.filter(c => c.icons);
+  const total = need.water + need.warmth + need.food;
+  let best = null;
+  for (let m = 1; m < (1 << cs.length); m++) {
+    let w = 0, wm = 0, f = 0, cnt = 0, ic = 0;
+    for (let i = 0; i < cs.length; i++) if (m >> i & 1) {
+      const I = cs[i].icons; w += I.water || 0; wm += I.warmth || 0; f += I.food || 0; cnt++;
+    }
+    if (w >= need.water && wm >= need.warmth && f >= need.food) {
+      ic = w + wm + f;
+      const key = (ic - total) * 10 + cnt;
+      if (!best || key < best.key) best = { key: key, m: m };
+    }
+  }
+  if (!best) return null;
+  return cs.filter((c, i) => best.m >> i & 1);
+}
+
+function tagPayments(hand, tags) {
+  if (!tags.length) return [];
+  const cs = hand.filter(c => c.tags && c.tags.some(t => tags.indexOf(t) >= 0));
+  const valid = [];
+  for (let m = 1; m < (1 << cs.length); m++) {
+    const cover = {};
+    for (let i = 0; i < cs.length; i++) if (m >> i & 1) cs[i].tags.forEach(t => { cover[t] = 1; });
+    if (tags.every(t => cover[t])) valid.push({ m: m, cards: cs.filter((c, i) => m >> i & 1) });
+  }
+  const minimal = valid.filter(v => !valid.some(u => u.m !== v.m && (u.m & v.m) === u.m));
+  const seen = {}, out = [];
+  minimal.forEach(v => {
+    const sig = v.cards.map(c => c.name).sort().join('+');
+    if (!seen[sig]) { seen[sig] = 1; out.push(v.cards); }
+  });
+  out.sort((a, b) => a.length - b.length);
+  return out.slice(0, 8);
+}
+
+function affected(p, type) {
+  if (p.out) return false;
+  switch (type) {
+    case 'hypothermia': return p.layer >= 3;
+    case 'altitude': return p.layer >= 4;
+    case 'lost': return p.layer >= 1 && p.layer <= 3 && p.role.id !== 'chen';
+    case 'injury': return p.layer >= 2;
+    default: return true;
+  }
+}
+function needTags(p, type) {
+  if (type === 'hypothermia' && p.role.id === 'fang') return ['warmth'];
+  return HAZARD_NEED[type];
+}
+
+function legalActions(G, p) {
+  const L = {};
+  const sCount = G.supply.length + G.supplyDiscard.length;
+  const eCount = G.explore.length + G.exploreDiscard.length;
+  L.supply = sCount > 0 ? { ok: true } : { ok: false, why: '補給牌堆已空' };
+  L.search = eCount > 0 ? { ok: true, max: p.role.id === 'kai' ? 4 : 3 } : { ok: false, why: '探索牌堆已空' };
+  if (p.layer >= 5) L.build = { ok: false, why: '已經完成 5 層' };
+  else {
+    const pay = findPayment(p.hand, LAYERS[p.layer].need);
+    L.build = pay ? { ok: true, pay: pay, layer: p.layer + 1 } : { ok: false, why: '材料不足', layer: p.layer + 1 };
+  }
+  const targets = G.players.filter(q => q.id !== p.id && !q.out).map(q => q.id);
+  if (G.npc) targets.push('npc');
+  if (p.helpToday >= 2) L.help = { ok: false, why: '今天已幫助 2 次' };
+  else if (!p.hand.length) L.help = { ok: false, why: '沒有手牌' };
+  else if (!targets.length) L.help = { ok: false, why: '沒有人可幫' };
+  else L.help = { ok: true, targets: targets };
+  const cand = G.players.filter(q => q.id !== p.id && !q.out && q.layer >= 5 && !q.bed).map(q => q.id);
+  L.giveway = p.bed && cand.length ? { ok: true, targets: cand } : { ok: false };
+  return L;
+}
+
+/* ---------- 狀態改變 ---------- */
+function pushBack(G, p) {
+  p.layer = Math.max(0, p.layer - 1);
+  if (p.layer < 5 && p.bed) { p.bed = false; G.beds++; return true; }
+  return false;
+}
+function eliminate(G, p, why) {
+  p.out = true; p.outWhy = why;
+  p.hand.splice(0).forEach(c => discardCard(G, c));
+  if (p.bed) { p.bed = false; G.beds++; }
+}
+function claimBed(G, p) {
+  if (G.beds > 0) { G.beds--; p.bed = true; log(G, p.role.name + ' 抵達山屋，拿到一個床位。', 'good'); return true; }
+  log(G, p.role.name + ' 抵達山屋，但床位已經被拿光了。', 'bad');
+  return false;
+}
+async function enforceHand(G, ctx, p) {
+  const n = p.hand.length - MAX_HAND;
+  if (n > 0 && !p.out) {
+    const ids = await ctx.ask({ type: 'discard', pid: p.id, n: n, reason: '背包只裝得下 ' + MAX_HAND + ' 張牌' });
+    const taken = takeFromHand(p, ids || []);
+    taken.forEach(c => discardCard(G, c));
+    // 保險：選的不夠就自動棄最後幾張
+    while (p.hand.length > MAX_HAND) discardCard(G, p.hand.pop());
+    log(G, p.role.name + ' 為了減輕背包棄掉 ' + n + ' 張牌。', 'info');
+  }
+}
+
+/* ---------- 一個行動 ---------- */
+async function perform(G, ctx, p, act) {
+  const L = legalActions(G, p);
+  const a = act && act.a;
+  if (a === 'supply' && L.supply.ok) {
+    const got = draw(G, 'supply', G.supplyDraw);
+    let keep = got;
+    if (got.length > G.supplyKeep) {
+      const ids = (await ctx.ask({ type: 'supplyPick', pid: p.id, cards: got.slice(), keep: G.supplyKeep })) || [];
+      keep = got.filter(c => ids.indexOf(c.id) >= 0).slice(0, G.supplyKeep);
+      if (keep.length < G.supplyKeep) keep = got.slice(0, G.supplyKeep);
+      got.filter(c => keep.indexOf(c) < 0).forEach(c => discardCard(G, c));
+    }
+    p.hand.push(...keep);
+    log(G, p.role.name + ' 補給，留下 ' + names(keep) + (got.length > keep.length ? '（其餘 ' + (got.length - keep.length) + ' 張放進棄牌堆）' : '') + '。', 'info');
+  } else if (a === 'search' && L.search.ok) {
+    await doSearch(G, ctx, p, L.search.max);
+  } else if (a === 'build' && L.build.ok) {
+    const pay = findPayment(p.hand, LAYERS[p.layer].need);
+    takeFromHand(p, pay.map(c => c.id)).forEach(c => discardCard(G, c));
+    p.layer++; p.builtToday = true;
+    log(G, p.role.name + ' 搭好第 ' + p.layer + ' 層（用掉 ' + names(pay) + '）。', 'good');
+    const sp = LAYERS[p.layer - 1].species;
+    await ctx.show({ type: 'species', pid: p.id, layer: p.layer, zone: LAYERS[p.layer - 1].zone, species: sp });
+    if (p.layer === 5) claimBed(G, p);
+  } else if (a === 'help' && L.help.ok && L.help.targets.indexOf(act.to) >= 0) {
+    const c = takeFromHand(p, [act.card])[0];
+    if (c) {
+      let gain = 1;
+      if (p.role.id === 'teacher' && p.helpToday === 0) gain = 2;
+      p.helpToday++; p.goodwill += gain;
+      if (act.to === 'npc') {
+        discardCard(G, c); G.npc.boost++;
+        log(G, p.role.name + ' 把 ' + c.name + ' 分給路人，路人會走得更快（善意 +' + gain + '）。', 'good');
+      } else {
+        const q = G.players[act.to]; q.hand.push(c);
+        log(G, p.role.name + ' 把 ' + c.name + ' 交給 ' + q.role.name + '（善意 +' + gain + '）。', 'good');
+      }
+    }
+  } else if (a === 'giveway' && L.giveway.ok && L.giveway.targets.indexOf(act.to) >= 0) {
+    const q = G.players[act.to];
+    p.bed = false; p.hero = true; q.bed = true;
+    log(G, p.role.name + ' 把床位讓給 ' + q.role.name + '。', 'good');
+  } else {
+    log(G, p.role.name + ' 這一輪沒有行動。', 'info');
+  }
+}
+
+async function doSearch(G, ctx, p, max) {
+  const flipped = []; let traps = 0, failed = false;
+  while (flipped.length < max) {
+    const c = draw(G, 'explore', 1)[0];
+    if (!c) break;
+    flipped.push(c);
+    if (c.kind === 'trap') { traps++; if (traps >= 2) { failed = true; break; } }
+    if (flipped.length >= max) break;
+    const go = await ctx.ask({ type: 'searchContinue', pid: p.id, flipped: flipped.slice(), max: max, traps: traps });
+    if (!go) break;
+  }
+  const gained = [];
+  flipped.forEach(c => {
+    if (!failed && c.kind !== 'trap') { gained.push(c); p.hand.push(c); } else discardCard(G, c);
+  });
+  if (failed) log(G, p.role.name + ' 搜索失手：翻到第 2 張陷阱，翻到的牌全部丟失。', 'bad');
+  else if (gained.length) log(G, p.role.name + ' 搜索，帶回 ' + names(gained) + '。', 'good');
+  else log(G, p.role.name + ' 搜索，只翻到陷阱，空手而回。', 'info');
+  await ctx.show({ type: 'searchResult', pid: p.id, flipped: flipped, failed: failed, gained: gained });
+}
+
+/* ---------- 一天 ---------- */
+async function sunrise(G, ctx) {
+  G.phase = 'sunrise';
+  G.players.forEach(p => { p.builtToday = false; p.helpToday = 0; });
+  G.today = G.hazards.pop();
+  G.preview = G.hazards.length ? G.hazards[G.hazards.length - 1] : null;
+  const hasLin = alive(G).some(p => p.role.id === 'lin');
+  const J = JOURNAL[G.day];
+  const skipJ = G.day === 7 && G.npc;
+  const info = { type: 'sunrise', day: G.day, journal: (J && !skipJ) ? J : null, hazard: G.today, preview: hasLin ? G.preview : null };
+  log(G, '第 ' + G.day + ' 天日出，今日危險：' + HAZARDS[G.today.type].name + '。', 'info');
+  if (info.preview) log(G, '小林偷看了明天的天氣：' + HAZARDS[info.preview.type].name + '。', 'info');
+  await ctx.show(info);
+  if (!J || skipJ) return;
+
+  if (G.day === 1) {
+    alive(G).forEach(p => p.hand.push(...draw(G, 'supply', 1)));
+    log(G, '第 1 天日誌：每人多抽 1 張補給牌。床位共 ' + G.beds + ' 個。', 'info');
+  } else if (G.day === 3) {
+    for (const p of seatOrder(G)) {
+      if (p.out || p.layer < 1 || p.layer > 3 || !p.hand.length) continue;
+      const cid = await ctx.ask({ type: 'journal3', pid: p.id });
+      if (cid) {
+        const c = takeFromHand(p, [cid])[0];
+        if (c) { discardCard(G, c); p.goodwill += 2; log(G, p.role.name + ' 把 ' + c.name + ' 交給受傷的登山客（善意 +2）。', 'good'); }
+      } else log(G, p.role.name + ' 繼續趕路。', 'info');
+    }
+  } else if (G.day === 5) {
+    let top = null;
+    seatOrder(G).forEach(p => { if (!p.out && (!top || p.layer > top.layer)) top = p; });
+    if (top) {
+      const cards = [];
+      let guard = 0;
+      while (cards.length < 3 && guard++ < 40) {
+        const c = draw(G, 'explore', 1)[0];
+        if (!c) break;
+        if (c.kind === 'trap') discardCard(G, c); else cards.push(c);
+      }
+      log(G, top.role.name + ' 第一個走到補給箱，拿出 ' + cards.length + ' 張牌。', 'info');
+      const plan = await ctx.ask({ type: 'journal5', pid: top.id, cards: cards.slice() });
+      cards.forEach(c => {
+        const to = plan && plan[c.id] != null ? plan[c.id] : top.id;
+        const q = G.players[to];
+        if (q && !q.out && q.id !== top.id) { q.hand.push(c); top.goodwill += 1; log(G, top.role.name + ' 把 ' + c.name + ' 分給 ' + q.role.name + '（善意 +1）。', 'good'); }
+        else top.hand.push(c);
+      });
+      await enforceHand(G, ctx, top);
+    }
+  } else if (G.day === 7) {
+    if (G.beds > 0) { G.beds--; G.bedsLost++; log(G, '山屋屋頂倒塌，一個床位無法使用。', 'bad'); }
+    else log(G, '山屋屋頂倒塌，但沒有空床位受影響。', 'info');
+  }
+}
+
+async function takeTurn(G, ctx, p) {
+  G.turn = { pid: p.id, round: G.round, day: G.day };
+  const legal = legalActions(G, p);
+  const act = await ctx.ask({ type: 'turn', pid: p.id, legal: legal, round: G.round, day: G.day });
+  G.actions++;
+  await perform(G, ctx, p, act);
+  await enforceHand(G, ctx, p);
+  await ctx.tick(p.bot ? 700 : 150);
+}
+
+async function resolveHazard(G, ctx, lines) {
+  const h = G.today, def = HAZARDS[h.type];
+  for (const p of seatOrder(G)) {
+    if (!affected(p, h.type)) continue;
+    const nm = p.role.name;
+    if (h.type === 'altitude') {
+      if (p.builtToday) {
+        const lost = pushBack(G, p);
+        lines.push({ pid: p.id, kind: 'bad', text: nm + ' 今天還在往上爬，沒有停止上升，退回第 ' + p.layer + ' 層' + (lost ? '，並失去床位' : '') + '。' });
+      } else lines.push({ pid: p.id, kind: 'good', text: nm + ' 今天沒有往上爬，平安度過高山症。' });
+      continue;
+    }
+    const tags = needTags(p, h.type);
+    const options = tagPayments(p.hand, tags);
+    let chosen = -1;
+    if (options.length) {
+      chosen = await ctx.ask({ type: 'hazardPlay', pid: p.id, hazard: h.type, tags: tags, options: options.map(o => o.map(c => c.id)), names: options.map(names) });
+    }
+    if (chosen != null && chosen >= 0 && options[chosen]) {
+      const used = takeFromHand(p, options[chosen].map(c => c.id));
+      used.forEach(c => discardCard(G, c));
+      lines.push({ pid: p.id, kind: 'good', text: nm + ' 打出 ' + names(used) + '，化解了' + def.name + '。' });
+      continue;
+    }
+    if (def.penalty === 'back') {
+      const lost = pushBack(G, p);
+      lines.push({ pid: p.id, kind: 'bad', text: nm + ' 沒有化解' + def.name + '，退回第 ' + p.layer + ' 層' + (lost ? '，並失去床位' : '') + '。' });
+    } else {
+      const n = Math.min(G.penalty, p.hand.length);
+      if (n > 0) {
+        const ids = await ctx.ask({ type: 'discard', pid: p.id, n: n, reason: def.name + '：沒有對策，要棄 ' + n + ' 張牌' });
+        const taken = takeFromHand(p, ids || []);
+        taken.forEach(c => discardCard(G, c));
+        while (p.hand.length > MAX_HAND && taken.length < n) { discardCard(G, p.hand.pop()); taken.push({}); }
+      }
+      lines.push({ pid: p.id, kind: 'bad', text: nm + ' 沒有化解' + def.name + '，棄掉 ' + n + ' 張牌。' });
+    }
+  }
+}
+
+async function dusk(G, ctx) {
+  G.phase = 'dusk';
+  const lines = [];
+  await resolveHazard(G, ctx, lines);
+  if (G.npc) {
+    const adv = (G.day >= 3 ? 1 : 0) + G.npc.boost;
+    G.npc.boost = 0;
+    if (adv > 0 && G.npc.layer < 5) {
+      G.npc.layer = Math.min(5, G.npc.layer + adv);
+      lines.push({ kind: 'info', text: '路人又往上走了，現在在第 ' + G.npc.layer + ' 層。' });
+      if (G.npc.layer >= 5 && !G.npc.bed) {
+        if (G.beds > 0) { G.beds--; G.npc.bed = true; lines.push({ kind: 'bad', text: '路人抵達山屋，拿走一個床位。' }); }
+      }
+    }
+  }
+  const m = MIN_SAFE[G.day - 1];
+  for (const p of seatOrder(G)) {
+    if (!p.out && p.layer < m) {
+      eliminate(G, p, '被洪水淹沒');
+      lines.push({ pid: p.id, kind: 'bad', text: '洪水漲到第 ' + m + ' 層，' + p.role.name + ' 還在第 ' + p.layer + ' 層，被淹沒了。' });
+    }
+  }
+  for (const p of seatOrder(G)) { if (!p.out) await enforceHand(G, ctx, p); }
+  lines.forEach(l => log(G, l.text, l.kind));
+  await ctx.show({ type: 'dusk', day: G.day, hazard: G.today, lines: lines, minSafe: m, tip: HAZARDS[G.today.type].tip });
+}
+
+async function stormNight(G, ctx) {
+  G.phase = 'storm';
+  const lines = [];
+  for (const p of seatOrder(G)) {
+    if (p.out) continue;
+    if (p.bed) { p.stormOk = true; lines.push({ pid: p.id, kind: 'good', text: p.role.name + ' 睡在山屋的床位上，平安度過暴風夜。' }); continue; }
+    const options = tagPayments(p.hand, ['warmth', 'shelter']);
+    let chosen = -1;
+    if (options.length) chosen = await ctx.ask({ type: 'hazardPlay', pid: p.id, hazard: 'night', tags: ['warmth', 'shelter'], options: options.map(o => o.map(c => c.id)), names: options.map(names) });
+    if (chosen != null && chosen >= 0 && options[chosen]) {
+      const used = takeFromHand(p, options[chosen].map(c => c.id));
+      used.forEach(c => discardCard(G, c));
+      p.stormOk = true;
+      lines.push({ pid: p.id, kind: 'good', text: p.role.name + ' 沒有床位，靠 ' + names(used) + ' 在門邊撐過了暴風夜。' });
+    } else {
+      p.stormOk = false;
+      eliminate(G, p, '沒撐過暴風夜');
+      lines.push({ pid: p.id, kind: 'bad', text: p.role.name + ' 沒有床位，也沒有〔保暖〕和〔避風雨〕，沒能撐過暴風夜。' });
+    }
+  }
+  lines.forEach(l => log(G, l.text, l.kind));
+  await ctx.show({ type: 'storm', lines: lines });
+}
+
+function score(G) {
+  const rows = G.players.map(p => {
+    const survived = !p.out;
+    const bed = survived && p.bed ? 5 : 0;
+    const hero = survived && !p.bed && p.hero ? 8 : 0;
+    const gw = survived ? Math.min(6, p.goodwill) : 0;
+    return { pid: p.id, survived: survived, bed: bed, hero: hero, goodwill: gw, total: survived ? bed + hero + gw : 0, rawGoodwill: p.goodwill,
+      epilogue: EPILOGUE[p.role.id][!survived ? 'out' : (p.bed ? 'bed' : (p.hero ? 'hero' : 'bed'))] };
+  });
+  const surv = rows.filter(r => r.survived);
+  let winners = [];
+  if (surv.length) {
+    const top = Math.max.apply(null, surv.map(r => r.total));
+    let w = surv.filter(r => r.total === top);
+    const gtop = Math.max.apply(null, w.map(r => r.rawGoodwill));
+    w = w.filter(r => r.rawGoodwill === gtop);
+    winners = w.map(r => r.pid);
+  }
+  const avg = G.players.reduce((s, p) => s + p.goodwill, 0) / G.n;
+  const r = Math.round(avg);
+  const ending = r >= 4 ? ENDINGS.dawn : (r >= 2 ? ENDINGS.along : ENDINGS.lone);
+  return { rows: rows, winners: winners, avg: avg, ending: ending, survivors: surv.length };
+}
+
+async function runGame(G, ctx) {
+  for (G.day = 1; G.day <= DAYS; G.day++) {
+    if (!alive(G).length) break;
+    await sunrise(G, ctx);
+    G.phase = 'actions';
+    for (G.round = 0; G.round < PER_DAY; G.round++) {
+      for (const p of seatOrder(G)) { if (!p.out) await takeTurn(G, ctx, p); }
+    }
+    await dusk(G, ctx);
+    G.start = (G.start + 1) % G.n;
+  }
+  G.day = Math.min(G.day, DAYS);
+  if (alive(G).length) await stormNight(G, ctx);
+  G.phase = 'end'; G.over = true;
+  G.result = score(G);
+  await ctx.show({ type: 'end', result: G.result });
+  return G.result;
+}
+
+/* ---------- 電腦玩家 ---------- */
+function deficit(p, ignore) {
+  const Z = { water: 0, warmth: 0, food: 0 };
+  const n1 = p.layer < 5 ? LAYERS[p.layer].need : Z;
+  const n2 = p.layer < 4 ? LAYERS[p.layer + 1].need : Z;
+  const held = { water: 0, warmth: 0, food: 0 };
+  p.hand.forEach(c => { if (c !== ignore && c.icons) for (const r in c.icons) held[r] += c.icons[r]; });
+  const d1 = {}, d2 = {};
+  ['water', 'warmth', 'food'].forEach(r => { d1[r] = Math.max(0, n1[r] - held[r]); d2[r] = Math.max(0, n1[r] + n2[r] - held[r]); });
+  return { d1: d1, d2: d2 };
+}
+function cardValue(G, p, c) {
+  if (c.kind === 'trap') return 0;
+  const hz = G.today ? G.today.type : null;
+  if (c.icons) {
+    const r = c.glyphs[0], ic = c.icons[r];
+    const d = deficit(p, c);
+    let v = 0.4 + 2 * Math.min(ic, d.d1[r]) + 0.8 * Math.min(ic, Math.max(0, d.d2[r] - d.d1[r]));
+    if (r === 'water' && hz === 'dehydration') v += 0.8;
+    return v;
+  }
+  const t = c.tags;
+  let v;
+  if (t.indexOf('warmth') >= 0 && t.indexOf('shelter') >= 0) v = 3.6;
+  else if (t.indexOf('shelter') >= 0) v = 2.6;
+  else if (t.indexOf('nav') >= 0) v = p.role.id === 'chen' ? 0.4 : (p.layer <= 3 ? 2.4 : 1.2);
+  else v = p.layer >= 2 ? 2.2 : 1.6;
+  if (G.day >= 7 && t.indexOf('shelter') >= 0) v += 1.5;
+  return v;
+}
+function bestHelp(G, p) {
+  let best = null;
+  G.players.forEach(q => {
+    if (q.id === p.id || q.out) return;
+    const dq = deficit(q, null);
+    p.hand.forEach(c => {
+      if (!c.icons) return;
+      const r = c.glyphs[0], gain = Math.min(c.icons[r], dq.d1[r]);
+      const sc = gain * 2 - cardValue(G, p, c) * 0.7;
+      if (gain > 0 && (!best || sc > best.sc)) best = { sc: sc, to: q.id, card: c.id };
+    });
+  });
+  return best && best.sc > -0.2 ? best : null;
+}
+function lowestCards(G, p, n, exclude) {
+  return p.hand.filter(c => !exclude || exclude.indexOf(c.id) < 0).slice().sort((a, b) => cardValue(G, p, a) - cardValue(G, p, b)).slice(0, n);
+}
+function hasStormGear(p) { return tagPayments(p.hand, ['warmth', 'shelter']).length > 0; }
+
+function botAnswer(G, req) {
+  const p = G.players[req.pid], rng = G.rng;
+  switch (req.type) {
+    case 'turn': {
+      const L = req.legal, day = G.day, hz = G.today ? G.today.type : '';
+      if (L.giveway.ok && day >= 7 && hasStormGear(p) && rng() < 0.5) return { a: 'giveway', to: L.giveway.targets[0] };
+      if (L.build.ok && !(hz === 'altitude' && p.layer + 1 >= 4)) return { a: 'build' };
+      if (L.help.ok) {
+        const bh = bestHelp(G, p);
+        if (bh && (p.hand.length >= 4 || p.goodwill < 3) && rng() < 0.7) return { a: 'help', to: bh.to, card: bh.card };
+      }
+      if (L.help.ok && p.hand.length >= 5 && p.goodwill < 6 && rng() < 0.15) {
+        const ts = L.help.targets.filter(t => t !== 'npc').map(t => G.players[t]).filter(q => !q.out);
+        let to = 'npc';
+        if (ts.length) { ts.sort((a, b) => a.hand.length - b.hand.length); to = ts[0].id; }
+        if (to !== 'npc' || G.npc) return { a: 'help', to: to, card: lowestCards(G, p, 1)[0].id };
+      }
+      if (p.hand.length >= 6) {
+        if (L.help.ok && p.goodwill < 6) { const t = L.help.targets[0]; return { a: 'help', to: t, card: lowestCards(G, p, 1)[0].id }; }
+        if (L.search.ok) return { a: 'search' };
+      }
+      const icons = p.hand.filter(c => c.icons).length;
+      if (L.supply.ok && (icons <= 3 || !L.search.ok || rng() < 0.55)) return { a: 'supply' };
+      if (L.search.ok) return { a: 'search' };
+      if (L.supply.ok) return { a: 'supply' };
+      return { a: 'pass' };
+    }
+    case 'searchContinue': {
+      const n = req.flipped.length;
+      if (req.traps >= 1) return rng() < 0.2;
+      if (p.hand.length + n >= 6) return false;
+      return n < 2 ? true : rng() < 0.45;
+    }
+    case 'supplyPick': {
+      const sc = req.cards.map(c => ({ c: c, v: cardValue(G, p, c) })).sort((a, b) => b.v - a.v);
+      return sc.slice(0, req.keep).map(x => x.c.id);
+    }
+    case 'discard': return lowestCards(G, p, req.n).map(c => c.id);
+    case 'hazardPlay': {
+      if (req.hazard === 'night') return 0;
+      const def = HAZARDS[req.hazard];
+      const val = ids => ids.reduce((s, id) => s + cardValue(G, p, p.hand.find(c => c.id === id)), 0);
+      let bi = 0, bv = 1e9;
+      req.options.forEach((o, i) => { const v = val(o); if (v < bv) { bv = v; bi = i; } });
+      if (def.penalty === 'back') return bi;
+      const low = lowestCards(G, p, G.penalty).reduce((s, c) => s + cardValue(G, p, c), 0);
+      return bv <= low + 0.6 ? bi : -1;
+    }
+    case 'journal3': {
+      if (p.hand.length >= 2 && rng() < 0.55) return lowestCards(G, p, 1)[0].id;
+      return null;
+    }
+    case 'journal5': {
+      const plan = {};
+      const others = G.players.filter(q => !q.out && q.id !== p.id).sort((a, b) => a.hand.length - b.hand.length);
+      if (others.length && rng() < 0.35 && req.cards.length) plan[req.cards[0].id] = others[0].id;
+      return plan;
+    }
+  }
+  return null;
+}
+
+const Engine = {
+  newGame, runGame, legalActions, botAnswer, findPayment, tagPayments, affected, needTags, score,
+  LAYERS, ROLES, HAZARDS, HAZARD_NEED, JOURNAL, MIN_SAFE, TAG_NAME, RES_NAME, ENDINGS, EPILOGUE, MAX_HAND, DAYS, PER_DAY, mulberry32
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+root.Engine = Engine;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(function () {
+'use strict';
+const E = Engine;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SEAT_COL = ['#c2410c', '#1d6fa5', '#5f8a1f', '#8b5aa8', '#a07800'];
+const ORDER = ['water', 'warmth', 'food', 'shelter', 'nav', 'aid', 'trap'];
+const TAGN = E.TAG_NAME;
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function ic(n, c) { return '<svg class="ic ' + (c || '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+function h(html) { const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstElementChild; }
+function seatB(p) { return '<span class="seat" style="background:' + SEAT_COL[p.id] + '">' + (p.id + 1) + '</span>'; }
+function tagc(t) { return '<span class="tagc t-' + t + '">' + ic(t) + TAGN[t] + '</span>'; }
+function needChips(need) {
+  return ['water', 'warmth', 'food'].filter(r => need[r] > 0).map(r => '<span class="tagc t-' + r + '">' + ic(r) + '×' + need[r] + '</span>').join('');
+}
+const hang = () => new Promise(() => {});
+const ONLINE = true;
+const PeerCtor = () => window.Peer || (window.peerjs && window.peerjs.Peer) || null;
+const net = { mode: 'local', me: -1, code: '', peer: null, hostConn: null, nick: '', pending: {}, seq: 0, seats: [], inGame: false, lobby: 'choose', lobbyData: null, err: '', joinCode: '', snapTimer: 0 };
+const multiLocal = () => net.mode === 'local' && humans.length >= 2;
+
+/* ---------- state ---------- */
+let G = null, runId = 0, viewer = null, humans = [], discovered = new Set();
+let fast = false, boardBuilt = false, ticker = '';
+const ui = { pick: null, title: null };
+const settings = { n: 4, bots: [false, true, true, true, true], easy: false, online: false };
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+function sleep(ms) { return new Promise(r => setTimeout(r, reduced ? ms * 0.3 : ms * (fast ? 0.3 : 1))); }
+
+/* ---------- theme ---------- */
+function toggleTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  store('ridge-theme', root.dataset.theme);
+}
+(function () { const t = store('ridge-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+
+/* ---------- modals ---------- */
+function openModal(el, o) {
+  return new Promise(res => {
+    const m = $(el);
+    m.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" tabindex="-1">' +
+      (o.eyebrow ? '<div class="eyebrow">' + o.eyebrow + '</div>' : '') +
+      '<h2>' + o.title + '</h2><div class="body">' + o.html + '</div><div class="foot"></div></div>';
+    const foot = $('.foot', m);
+    (o.buttons || [{ label: '繼續', value: true, primary: true }]).forEach(b => {
+      const bt = h('<button class="btn' + (b.primary ? ' primary' : '') + '">' + b.label + '</button>');
+      bt.onclick = () => { m.hidden = true; m.innerHTML = ''; res(b.value); };
+      foot.appendChild(bt);
+    });
+    m.hidden = false;
+    const d = $('.dlg', m); d.scrollTop = 0;
+    const last = foot.lastElementChild; if (last) last.focus({ preventScroll: true });
+    if (o.closable) {
+      m.onclick = e => { if (e.target === m) { m.hidden = true; m.innerHTML = ''; res(false); } };
+      m.onkeydown = e => { if (e.key === 'Escape') { m.hidden = true; m.innerHTML = ''; res(false); } };
+    } else { m.onclick = null; m.onkeydown = null; }
+  });
+}
+const modal = o => openModal('#modal', o);
+const info = o => openModal('#info', Object.assign({ closable: true, buttons: [{ label: '關閉', value: true, primary: true }] }, o));
+function closeModals() { ['#modal', '#info'].forEach(s => { $(s).hidden = true; $(s).innerHTML = ''; }); }
+
+/* ---------- 卡牌 ---------- */
+function sortHand(cs) { return cs.slice().sort((a, b) => ORDER.indexOf(a.glyphs[0]) - ORDER.indexOf(b.glyphs[0]) || a.glyphs.length - b.glyphs.length || a.id - b.id); }
+function cardKind(c) { return { supply: '補給', boost: '加成', counter: '對策', trap: '陷阱' }[c.kind]; }
+function cardHTML(c, o) {
+  o = o || {};
+  const g = c.glyphs.map(x => ic(x)).join('');
+  const sub = c.kind === 'counter' ? c.tags.map(t => '〔' + TAGN[t] + '〕').join('') : cardKind(c);
+  const cls = 'pcard c-' + c.glyphs[0] + (c.kind === 'trap' ? ' trap' : '') + (o.sel ? ' sel' : '') + (o.sm ? ' sm' : '');
+  const inner = '<span class="g">' + g + '</span><span class="n">' + esc(c.name) + '</span><span class="k">' + sub + '</span>';
+  if (o.static) return '<div class="' + cls + '">' + inner + '</div>';
+  return '<button type="button" class="' + cls + '" data-id="' + c.id + '"' + (o.disabled ? ' disabled' : '') + ' aria-pressed="' + (!!o.sel) + '">' + inner + '</button>';
+}
+const miniCards = cs => cs.map(c => cardHTML(c, { static: true, sm: true })).join('');
+
+/* ---------- 版面：山 ---------- */
+const BW = k => 380 - 36 * (k - 1);
+const bandY = k => 300 - 52 * k;
+function buildBoard() {
+  let s = '';
+  s += '<rect x="0" y="0" width="400" height="336" fill="var(--z5)" opacity=".35"/>';
+  s += '<rect x="0" y="300" width="400" height="36" fill="var(--z0)"/>';
+  s += '<text class="bl" x="12" y="319">山腳（洪水區）</text>';
+  for (let k = 1; k <= 5; k++) {
+    const w = BW(k), x = (400 - w) / 2, y = bandY(k), L = E.LAYERS[k - 1], nd = L.need;
+    const need = ['水' + nd.water, nd.warmth ? '暖' + nd.warmth : '', '糧' + nd.food].filter(Boolean).join('·');
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="52" fill="var(--z' + k + ')" stroke="var(--line)" stroke-width="1"/>';
+    s += '<text class="bl" x="' + (x + 10) + '" y="' + (y + 18) + '">' + k + '　' + L.zone + '</text>';
+    s += '<text class="bs" x="' + (x + 10) + '" y="' + (y + 32) + '">' + L.alt + '</text>';
+    s += '<text class="bs" x="' + (x + 10) + '" y="' + (y + 45) + '">需 ' + need + '</text>';
+  }
+  /* 山屋 */
+  s += '<path d="M146 40L200 6l54 34z" fill="var(--hut)"/><rect x="154" y="40" width="92" height="0" fill="var(--hut)"/>';
+  s += '<g id="coins"></g>';
+  s += '<text class="bs" x="200" y="-2" text-anchor="middle">稜線山屋</text>';
+  /* 洪水 */
+  s += '<g id="waterG" style="transform:translateY(340px)"><rect x="0" y="0" width="400" height="400" fill="var(--flood)"/>' +
+    '<path d="M0 0q25-7 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" fill="none" stroke="var(--floodline)" stroke-width="2"/>' +
+    '<text id="wlabel" x="200" y="15" text-anchor="middle" class="bl" style="fill:var(--floodline)"></text></g>';
+  /* 棋子 */
+  G.players.forEach(p => {
+    s += '<g class="tok" id="tok' + p.id + '" style="transform:translate(200px,315px)"><circle class="risk" r="15"/><circle class="ring" r="13"/><circle class="body" r="11" fill="' + SEAT_COL[p.id] + '"/><text>' + (p.id + 1) + '</text></g>';
+  });
+  if (G.npc) s += '<g class="tok" id="tokN" style="transform:translate(200px,315px)"><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"/><text>路</text></g>';
+  $('#board').innerHTML = s;
+  boardBuilt = true;
+}
+function renderBoard() {
+  if (!boardBuilt) return;
+  const day = Math.max(1, G.day || 1);
+  const m = E.MIN_SAFE[Math.min(day, 8) - 1];
+  const wy = G.phase === 'storm' || G.phase === 'end' ? 300 - 52 * 4 : (m === 0 ? 322 : 300 - 52 * (m - 1));
+  $('#waterG').style.transform = 'translateY(' + wy + 'px)';
+  $('#wlabel').textContent = m === 0 ? '' : '今晚洪水線';
+  const groups = {};
+  const push = (k, key) => { (groups[k] = groups[k] || []).push(key); };
+  G.players.forEach(p => { if (!p.out) push(p.layer, 'p' + p.id); });
+  if (G.npc) push(G.npc.layer, 'n');
+  const pos = {};
+  Object.keys(groups).forEach(k => {
+    k = +k;
+    const arr = groups[k];
+    const w = k === 0 ? 380 : BW(k), x = (400 - w) / 2;
+    arr.forEach((key, i) => { pos[key] = { x: x + w - 18 - i * 26, y: k === 0 ? 317 : bandY(k) + 26 }; });
+  });
+  G.players.forEach(p => {
+    const t = $('#tok' + p.id), q = pos['p' + p.id];
+    if (q) t.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)';
+    t.classList.toggle('gone', !!p.out);
+    t.classList.toggle('bed', !!p.bed);
+    t.classList.toggle('risk', !p.out && p.layer < m);
+    t.classList.toggle('cur', !!(G.turn && G.turn.pid === p.id && G.phase === 'actions'));
+  });
+  if (G.npc) { const q = pos.n; if (q) $('#tokN').style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; }
+  /* 床位硬幣 */
+  const holders = G.players.filter(p => p.bed && !p.out).map(p => SEAT_COL[p.id]);
+  if (G.npc && G.npc.bed) holders.push('var(--muted)');
+  let cs = ''; const total = G.bedsTotal, gap = 18, x0 = 200 - (total - 1) * gap / 2;
+  for (let i = 0; i < total; i++) {
+    const cx = x0 + i * gap, cy = 31;
+    if (i < holders.length) cs += '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="' + holders[i] + '" stroke="var(--gold)" stroke-width="2"/>';
+    else if (i < holders.length + G.beds) cs += '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="var(--gold)"/>';
+    else cs += '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="none" stroke="var(--muted)" stroke-dasharray="2 2"/>';
+  }
+  $('#coins').innerHTML = cs;
+}
+
+/* ---------- 版面：其他面板 ---------- */
+const PH = { setup: '準備', sunrise: '日出', actions: '行動', dusk: '黃昏', storm: '暴風夜', end: '結束' };
+function renderStat() {
+  const day = G.day || 1;
+  $('#statbar').innerHTML =
+    '<span class="phase">第 ' + Math.min(day, 8) + ' 天・' + PH[G.phase] + (G.phase === 'actions' ? '（第 ' + (G.round + 1) + '／3 輪）' : '') + '</span>' +
+    '<span class="chip" title="還沒被拿走的床位">' + ic('bed') + ' 空床位 ' + G.beds + '</span>' +
+    '<span class="chip" title="補給牌堆（含可洗回的棄牌）">補給堆 ' + (G.supply.length + G.supplyDiscard.length) + '</span>' +
+    '<span class="chip" title="探索牌堆（含可洗回的棄牌）">探索堆 ' + (G.explore.length + G.exploreDiscard.length) + '</span>' +
+    (net.mode !== 'local' && net.code ? '<span class="chip" title="房間代碼">房間 ' + net.code.toUpperCase() + '</span>' : '') + waitChip();
+  let d = '';
+  for (let i = 1; i <= 8; i++) {
+    const cls = i === day ? 'now' : (i < day ? 'done' : '');
+    d += '<li class="' + cls + '" title="第 ' + i + ' 天晚上，低於第 ' + E.MIN_SAFE[i - 1] + ' 層的人會被淹沒"><b>' + i + '</b>水位 ' + E.MIN_SAFE[i - 1] + ((E.JOURNAL[i] && !(i === 7 && G.npc)) ? '<span class="jr"></span>' : '') + '</li>';
+  }
+  $('#days').innerHTML = d;
+}
+function counterText(type) {
+  if (type === 'altitude') return '今天不要往上搭任何一層（沒搭就平安）';
+  return E.HAZARD_NEED[type].map(tagc).join('') + (E.HAZARD_NEED[type].length > 1 ? '（兩樣都要）' : '');
+}
+function renderHazard() {
+  const box = $('#hazardBox');
+  if (!G.today) { box.innerHTML = '<h2>今日危險</h2><p class="dim">天還沒亮。</p>'; return; }
+  const def = E.HAZARDS[G.today.type], m = E.MIN_SAFE[Math.min(G.day, 8) - 1];
+  const pen = def.penalty === 'back' ? '退回 1 層（若因此離開第 5 層，床位也丟了）' : '棄 ' + G.penalty + ' 張牌';
+  let prev = '';
+  if (G.preview && G.players.some(p => p.role.id === 'lin' && !p.out)) prev = '<dt>預報</dt><dd>小林的無線電：明天的危險可能是「' + E.HAZARDS[G.preview.type].name + '」</dd>';
+  box.innerHTML = '<h2>今日危險</h2><div class="hz" style="margin-top:8px"><h3>' + esc(def.name) + '</h3><p class="dim">' + esc(def.scene) + '</p>' +
+    '<dl class="kv"><dt>影響</dt><dd>' + def.who + '</dd><dt>化解</dt><dd>' + counterText(G.today.type) + '</dd><dt>沒化解</dt><dd>' + pen + '</dd>' + prev + '</dl></div>' +
+    '<div class="flood">' + ic('wave') + '<span>' + (m === 0 ? '今晚洪水還不會淹到有人。' : '今晚洪水漲到第 <b>' + m + '</b> 層，還在第 ' + (m - 1) + ' 層以下的人會被淹沒。') + '</span></div>';
+}
+function renderRoster() {
+  $('#roster').innerHTML = G.players.map(p => {
+    const cur = G.turn && G.turn.pid === p.id && G.phase === 'actions';
+    const gw = Math.min(p.goodwill, 6) + (p.goodwill > 6 ? '+' : '');
+    let st = '<span class="badge">' + ic('up') + ' 第 ' + p.layer + ' 層</span><span class="badge">' + ic('cards') + ' ' + p.hand.length + ' 張</span><span class="badge">' + ic('heart') + ' ' + gw + '</span>';
+    if (p.bed && !p.out) st += '<span class="badge gold">' + ic('bed') + ' 床位</span>';
+    if (p.hero && !p.out) st += '<span class="badge gold">' + ic('star') + ' 英雄</span>';
+    if (p.out) st += '<span class="badge bad">' + esc(p.outWhy) + '</span>';
+    return '<div class="pl' + (cur ? ' cur' : '') + (p.out ? ' out' : '') + '">' + seatB(p) +
+      '<div class="nm"><b>' + p.role.name + '</b><small>' + p.role.title + (p.bot ? '・電腦' : (p.nick ? '・' + esc(p.nick) : '・真人')) + '</small></div>' +
+      '<div class="pw">' + esc(p.role.power) + '</div><div class="st">' + st + (net.mode === 'host' && p.remote && !p.bot && !p.out ? '<button class="btn sm" data-take="' + p.id + '">改由電腦代打</button>' : '') + '</div></div>';
+  }).join('');
+  if (G.npc) $('#roster').insertAdjacentHTML('beforeend', '<div class="pl"><span class="seat" style="background:var(--muted)">路</span><div class="nm"><b>路人</b><small>自己往上走</small></div><div class="pw">從第 3 天起每天自己上一層；你幫他一張牌，他多走一層。</div><div class="st"><span class="badge">' + ic('up') + ' 第 ' + G.npc.layer + ' 層</span>' + (G.npc.bed ? '<span class="badge gold">' + ic('bed') + ' 床位</span>' : '') + '</div></div>');
+}
+function renderLog() {
+  const items = G.log.slice(-40).reverse();
+  $('#log').innerHTML = items.map(l => '<li class="' + l.kind + '"><i>D' + l.day + '</i><span>' + esc(l.text) + '</span></li>').join('');
+  ticker = G.log.length ? G.log[G.log.length - 1].text : '';
+  $('#ticker').textContent = ticker;
+}
+function renderDock() {
+  const viewP = viewer != null ? G.players[viewer] : null;
+  const hand = $('#hand');
+  const t = $('#dockTitle');
+  if (ui.title) t.innerHTML = ui.title;
+  else if (G.turn && G.phase === 'actions' && (G.players[G.turn.pid].bot || (net.mode !== 'local' && G.turn.pid !== viewer))) t.innerHTML = seatB(G.players[G.turn.pid]) + ' ' + G.players[G.turn.pid].role.name + ' 行動中';
+  else t.innerHTML = viewP ? seatB(viewP) + ' ' + viewP.role.name + ' 的背包' : (humans.length ? '手牌已蓋住' : '觀戰中');
+  if (!viewP) {
+    hand.innerHTML = '<div class="hide-hand">' + (humans.length ? '換人操作時才會翻開手牌。' : '全部是電腦在玩，你可以安心看戲。') + '</div>';
+    return;
+  }
+  const cs = sortHand(viewP.hand);
+  const pick = ui.pick;
+  hand.innerHTML = (cs.length ? '' : '<span class="empty">背包是空的。</span>') + cs.map(c => {
+    const sel = pick && pick.ids.has(c.id);
+    const dis = pick && pick.only && !pick.only.has(c.id);
+    return pick ? cardHTML(c, { sel: sel, disabled: dis }) : cardHTML(c, { static: true });
+  }).join('') + '<span class="dim" style="align-self:center;font-size:13px">' + viewP.hand.length + '／' + E.MAX_HAND + ' 張</span>';
+}
+function render() {
+  if (!G) return;
+  renderStat(); renderBoard(); renderHazard(); renderRoster(); renderLog(); renderDock();
+  if (net.mode === 'host' && net.inGame) scheduleSnap();
+}
+$('#roster').addEventListener('click', e => {
+  const b = e.target.closest('[data-take]'); if (!b) return;
+  takeover(+b.dataset.take);
+});
+$('#hand').addEventListener('click', e => {
+  const b = e.target.closest('button.pcard'); if (!b || !ui.pick) return;
+  const id = +b.dataset.id, pk = ui.pick;
+  if (pk.ids.has(id)) pk.ids.delete(id);
+  else { if (pk.max === 1) pk.ids.clear(); if (pk.ids.size < pk.max) pk.ids.add(id); }
+  renderDock(); if (pk.onChange) pk.onChange();
+});
+
+/* ---------- 提示（輪到真人時） ---------- */
+function setPrompt(node) { $('#prompt').replaceChildren(node); }
+function clearPrompt() { ui.pick = null; ui.title = null; $('#prompt').replaceChildren(); }
+function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : ''); }
+
+const PROMPTS = {
+  turn: (req, p) => new Promise(res => {
+    const L = req.legal;
+    titleFor(p, '第 ' + req.day + ' 天・第 ' + (req.round + 1) + '／3 輪');
+    function menu() {
+      ui.pick = null; renderDock();
+      const b = L.build, need = p.layer < 5 ? E.LAYERS[p.layer].need : null;
+      const el = h('<div><p class="lead">想做什麼？每輪只能做一個行動。</p><div class="acts">' +
+        '<button class="act" data-a="supply"' + (L.supply.ok ? '' : ' disabled') + '><b>補給</b><span>抽 ' + G.supplyDraw + ' 張補給牌，留下 ' + G.supplyKeep + ' 張（牌裡也有對策牌）</span></button>' +
+        '<button class="act" data-a="search"' + (L.search.ok ? '' : ' disabled') + '><b>搜索</b><span>最多翻 ' + (L.search.max || 3) + ' 張探索牌；翻到第 2 張陷阱，翻出的牌全部丟失</span></button>' +
+        '<button class="act" data-a="build"' + (b.ok ? '' : ' disabled') + '><b>搭第 ' + (p.layer + 1) + ' 層</b><span>' + (need ? needChips(need) : '') +
+        (b.ok ? '<em>自動支付：' + esc(b.pay.map(c => c.name).join('、')) + '</em>' : '<em class="why">' + b.why + '</em>') + '</span></button>' +
+        '<button class="act" data-a="help"' + (L.help.ok ? '' : ' disabled') + '><b>幫助</b><span>交 1 張牌給別人，善意 +1（今天 ' + p.helpToday + '／2）' + (L.help.ok ? '' : '<em class="why">' + L.help.why + '</em>') + '</span></button>' +
+        (L.giveway.ok ? '<button class="act" data-a="giveway"><b>讓位</b><span>把床位讓給還沒有床的人，成為英雄（+8 分，但要靠自己撐過暴風夜）</span></button>' : '') +
+        '<button class="act quiet" data-a="pass"><b>略過</b></button></div></div>');
+      el.querySelectorAll('.act').forEach(bt => bt.onclick = () => {
+        const a = bt.dataset.a;
+        if (a === 'help') helpStep();
+        else if (a === 'giveway') targetStep('giveway', L.giveway.targets, '選一位要讓床位的人');
+        else res({ a: a });
+      });
+      setPrompt(el);
+    }
+    function targetLabel(t) { return t === 'npc' ? '路人' : seatB(G.players[t]) + ' ' + G.players[t].role.name; }
+    function helpStep() {
+      ui.pick = { max: 1, ids: new Set(), only: null, onChange: upd };
+      renderDock();
+      const el = h('<div><p class="lead">先在上面點一張要送出的手牌，再選對象。</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
+      const tg = $('.tg', el);
+      L.help.targets.forEach(t => { const bt = h('<button class="btn" disabled data-to="' + t + '">' + targetLabel(t) + '</button>'); bt.onclick = () => { const id = [...ui.pick.ids][0]; res({ a: 'help', to: t === 'npc' ? 'npc' : +t, card: id }); }; tg.appendChild(bt); });
+      $('[data-x=back]', el).onclick = menu;
+      function upd() { tg.querySelectorAll('button').forEach(b => b.disabled = ui.pick.ids.size !== 1); }
+      setPrompt(el);
+    }
+    function targetStep(a, targets, msg) {
+      ui.pick = null; renderDock();
+      const el = h('<div><p class="lead">' + msg + '</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
+      targets.forEach(t => { const bt = h('<button class="btn">' + targetLabel(t) + '</button>'); bt.onclick = () => res({ a: a, to: +t }); $('.tg', el).appendChild(bt); });
+      $('[data-x=back]', el).onclick = menu;
+      setPrompt(el);
+    }
+    menu();
+  }),
+
+  supplyPick: (req, p) => new Promise(res => {
+    titleFor(p, '補給：從 ' + req.cards.length + ' 張裡留 ' + req.keep + ' 張');
+    renderDock();
+    const sel = new Set();
+    const el = h('<div><p class="lead">翻到這些牌，選 ' + req.keep + ' 張留下，其餘放進棄牌堆。想想你下一層缺什麼。</p><div class="cardsrow"></div><div class="btnrow"><button class="btn primary" disabled>留下這 ' + req.keep + ' 張</button></div></div>');
+    const row = $('.cardsrow', el), ok = $('.btn', el);
+    function draw() {
+      row.innerHTML = sortHand(req.cards).map(c => cardHTML(c, { sel: sel.has(c.id) })).join('');
+      row.querySelectorAll('button').forEach(b => b.onclick = () => { const id = +b.dataset.id; if (sel.has(id)) sel.delete(id); else if (sel.size < req.keep) sel.add(id); draw(); });
+      ok.disabled = sel.size !== req.keep;
+    }
+    ok.onclick = () => res([...sel]);
+    draw(); setPrompt(el);
+  }),
+
+  searchContinue: (req, p) => new Promise(res => {
+    titleFor(p, '搜索中');
+    renderDock();
+    const left = req.max - req.flipped.length;
+    const el = h('<div><p class="lead">已翻 ' + req.flipped.length + ' 張' + (req.traps ? '，其中有 <b style="color:var(--bad)">1 張陷阱</b>——再翻到陷阱，翻出的牌全部丟失！' : '，目前沒有陷阱。') + '</p><div class="cardsrow">' +
+      req.flipped.map(c => cardHTML(c, { static: true })).join('') + '</div><div class="btnrow"><button class="btn primary" data-v="1">再翻一張（還能翻 ' + left + ' 張）</button><button class="btn" data-v="0">收手，帶走' + (req.traps ? '沒有陷阱的牌' : '這些牌') + '</button></div></div>');
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => res(b.dataset.v === '1'));
+    setPrompt(el);
+  }),
+
+  discard: (req, p) => new Promise(res => {
+    titleFor(p, '要棄牌');
+    ui.pick = { max: req.n, ids: new Set(), only: null, onChange: upd };
+    renderDock();
+    const el = h('<div><p class="lead">' + esc(req.reason) + '。請在上面點選要棄掉的 <b>' + req.n + '</b> 張牌。</p><div class="btnrow"><button class="btn primary" disabled>棄掉選中的牌（0／' + req.n + '）</button></div></div>');
+    const ok = $('.btn', el);
+    function upd() { const k = ui.pick.ids.size; ok.disabled = k !== req.n; ok.textContent = '棄掉選中的牌（' + k + '／' + req.n + '）'; }
+    ok.onclick = () => res([...ui.pick.ids]);
+    setPrompt(el);
+  }),
+
+  hazardPlay: (req, p) => new Promise(res => {
+    const night = req.hazard === 'night';
+    const def = night ? null : E.HAZARDS[req.hazard];
+    titleFor(p, night ? '暴風夜' : '今日危險：' + def.name);
+    renderDock();
+    const byId = {}; p.hand.forEach(c => byId[c.id] = c);
+    const no = night ? '不打牌（沒有床位又沒有對策，會被淘汰）' : (def.penalty === 'back' ? '不打牌，退回 1 層' : '不打牌，改為棄 ' + Math.min(G.penalty, p.hand.length) + ' 張牌');
+    const el = h('<div><p class="lead">' + (night ? '你沒有床位。要在暴風夜撐過去，必須打出' : '你可以打出對策牌化解，需要') + req.tags.map(tagc).join('') + '。</p><div class="opts"></div></div>');
+    req.options.forEach((ids, i) => {
+      const bt = h('<button class="opt"><span class="cards">' + miniCards(ids.map(id => byId[id])) + '</span><span>打出：' + esc(req.names[i]) + '</span></button>');
+      bt.onclick = () => res(i);
+      $('.opts', el).appendChild(bt);
+    });
+    const nb = h('<button class="opt"><span>' + no + '</span></button>'); nb.onclick = () => res(-1);
+    $('.opts', el).appendChild(nb);
+    setPrompt(el);
+  }),
+
+  journal3: (req, p) => new Promise(res => {
+    titleFor(p, '日誌：受傷的登山客');
+    ui.pick = { max: 1, ids: new Set(), only: null, onChange: upd };
+    renderDock();
+    const el = h('<div><p class="lead">受傷的登山客需要幫忙。交出 1 張手牌可得 <b>善意 +2</b>，也可以無視繼續趕路。</p><div class="btnrow"><button class="btn primary" disabled>交出選中的牌</button><button class="btn">無視，繼續趕路</button></div></div>');
+    const [a, b] = el.querySelectorAll('.btn');
+    function upd() { a.disabled = ui.pick.ids.size !== 1; }
+    a.onclick = () => res([...ui.pick.ids][0]); b.onclick = () => res(null);
+    setPrompt(el);
+  }),
+
+  journal5: (req, p) => new Promise(res => {
+    titleFor(p, '日誌：廢棄的補給箱');
+    renderDock();
+    const others = G.players.filter(q => !q.out && q.id !== p.id);
+    const plan = {}; req.cards.forEach(c => plan[c.id] = p.id);
+    const el = h('<div><p class="lead">你第一個走到補給箱。每張牌可以自己留著，也可以分給別人（每分出 1 張，善意 +1）。</p><div class="opts"></div><div class="btnrow"><button class="btn primary">確定分配</button></div></div>');
+    req.cards.forEach(c => {
+      const row = h('<div class="opt"><span class="cards">' + miniCards([c]) + '</span><span class="seg"></span></div>');
+      const seg = $('.seg', row);
+      [p].concat(others).forEach(q => {
+        const bt = h('<button type="button" aria-pressed="' + (plan[c.id] === q.id) + '">' + (q.id === p.id ? '自己留著' : seatB(q) + ' ' + q.role.name) + '</button>');
+        bt.onclick = () => { plan[c.id] = q.id; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === bt)); };
+        seg.appendChild(bt);
+      });
+      $('.opts', el).appendChild(row);
+    });
+    $('.btn', el).onclick = () => res(plan);
+    setPrompt(el);
+  })
+};
+
+/* ---------- 引擎 ctx ---------- */
+const hand = { curtain: async p => {
+  if (multiLocal() && viewer !== p.id) {
+    viewer = null; render();
+    await modal({ eyebrow: '換人操作', title: '請把裝置交給 ' + seatB(p) + ' ' + p.role.name, html: '<p>其他人請先看向別處，避免偷看手牌。</p>', buttons: [{ label: '我是 ' + p.role.name + '，翻開手牌', value: true, primary: true }] });
+    viewer = p.id;
+  }
+} };
+
+function makeCtx(my) {
+  const dead = () => my !== runId;
+  return {
+    ask: async req => {
+      if (dead()) return hang();
+      const p = G.players[req.pid];
+      if (p.bot) {
+        render();
+        await sleep(req.type === 'turn' ? 450 : 120);
+        if (dead()) return hang();
+        return E.botAnswer(G, req);
+      }
+      if (net.mode === 'host' && p.remote) {
+        render();
+        const a = await remoteAsk(p, req);
+        if (dead()) return hang();
+        render();
+        return a;
+      }
+      await hand.curtain(p);
+      if (dead()) return hang();
+      render();
+      const ans = await PROMPTS[req.type](req, p);
+      if (dead()) return hang();
+      clearPrompt(); render();
+      return ans;
+    },
+    show: async inf => {
+      if (dead()) return hang();
+      if (inf.type === 'species') discovered.add(inf.layer);
+      if (multiLocal()) viewer = null;
+      render();
+      const r = net.mode === 'host' ? await hostShow(inf) : await SHOW[inf.type](inf);
+      if (dead()) return hang();
+      return r;
+    },
+    tick: async ms => {
+      if (dead()) return hang();
+      if (multiLocal()) viewer = null;
+      render();
+      await sleep(ms);
+      if (dead()) return hang();
+    }
+  };
+}
+
+/* ---------- 故事彈窗 ---------- */
+const TIPS_ALL = Object.keys(E.HAZARDS).map(k => [E.HAZARDS[k].name, E.HAZARDS[k].tip]);
+const SHOW = {
+  intro: async inf => {
+    const roles = '<div class="rolegrid">' + G.players.map(p => '<div>' + seatB(p) + '<span><b>' + p.role.name + '</b>　' + p.role.title + (p.bot ? '（電腦）' : (p.nick ? '（' + esc(p.nick) + '）' : '')) + '</span><span class="why">' + esc(p.role.why) + '</span><span class="pw">專長：' + esc(p.role.power) + '</span></div>').join('') + '</div>';
+    await modal({ eyebrow: '序章', title: '往高處走', html: '<div class="story-box">水庫洩洪的警報響了一夜。你們從不同的地方逃出來，在山徑入口碰在一起——一位退休教師、一位護理師、一位外送員……沒有人知道誰能走到最後。山屋只有 ' + G.bedsTotal + ' 個床位。</div>' + roles, buttons: [{ label: '出發', value: true, primary: true }] });
+  },
+  species: async inf => {
+    const p = G.players[inf.pid];
+    if (p.bot) return;
+    await modal({ eyebrow: '第 ' + inf.layer + ' 層・' + E.LAYERS[inf.layer - 1].alt, title: esc(inf.zone), html:
+      '<p>你搭好了這一層，在這個海拔你注意到：</p><div class="sp">' + inf.species.map(s => '<div><b>' + esc(s.name) + '</b><p>' + esc(s.fact) + '</p></div>').join('') + '</div>',
+      buttons: [{ label: '繼續往上', value: true, primary: true }] });
+  },
+  searchResult: async inf => {
+    const p = G.players[inf.pid];
+    if (p.bot) return;
+    const t = inf.failed ? '搜索失手' : (inf.gained.length ? '搜索有收穫' : '空手而回');
+    await modal({ title: t, html: '<div class="cardsrow">' + miniCards(inf.flipped) + '</div><p>' + (inf.failed ? '翻到第 2 張陷阱，翻出的牌全部丟失。' : (inf.gained.length ? '帶回 ' + esc(inf.gained.map(c => c.name).join('、')) + '。' : '只翻到陷阱，什麼也沒帶回。')) + '</p>' });
+  },
+  sunrise: async inf => {
+    const def = E.HAZARDS[inf.hazard.type];
+    let html = '';
+    if (inf.journal) html += '<div class="story-box"><b>' + esc(inf.journal.title) + '</b><br>' + esc(inf.journal.text) + '</div><div class="rulebox"><b>日誌效果：</b>' + esc(inf.journal.rule) + '</div>';
+    html += '<div class="hz"><h3 style="font-size:20px">今日危險：' + esc(def.name) + '</h3><p class="dim">' + esc(def.scene) + '</p><dl class="kv"><dt>影響</dt><dd>' + def.who + '</dd><dt>化解</dt><dd>' + counterText(inf.hazard.type) + '</dd></dl></div>';
+    if (inf.preview) html += '<div class="tipbox"><b>小林的無線電</b>明天的危險可能是「' + esc(E.HAZARDS[inf.preview.type].name) + '」。</div>';
+    const m = E.MIN_SAFE[inf.day - 1];
+    html += '<p class="dim">' + (m ? '今晚洪水會漲到第 ' + m + ' 層。' : '今晚洪水還不會淹到人。') + '</p>';
+    await modal({ eyebrow: '第 ' + inf.day + ' 天・日出', title: inf.journal ? esc(inf.journal.title) : '新的一天', html: html, buttons: [{ label: '展開今天', value: true, primary: true }] });
+  },
+  dusk: async inf => {
+    const def = E.HAZARDS[inf.hazard.type];
+    const lines = inf.lines.length ? inf.lines.map(l => '<li class="' + l.kind + '">' + (l.pid != null ? seatB(G.players[l.pid]) : '') + '<span>' + esc(l.text) + '</span></li>').join('') : '<li>今天沒有人受到影響。</li>';
+    const html = '<p>今天的危險是「' + esc(def.name) + '」。</p><ul class="lines">' + lines + '</ul>' +
+      '<div class="tipbox"><b>山難小知識</b>' + esc(inf.tip) + '</div>' +
+      '<p class="dim">' + (inf.minSafe ? '洪水線：第 ' + inf.minSafe + ' 層。' : '今晚洪水還沒淹到有人。') + '</p>';
+    await modal({ eyebrow: '第 ' + inf.day + ' 天・黃昏', title: '一天結束了', html: html, buttons: [{ label: inf.day >= 8 ? '進入暴風夜' : '進入第 ' + (inf.day + 1) + ' 天', value: true, primary: true }] });
+  },
+  storm: async inf => {
+    await modal({ eyebrow: '第 8 天之後', title: '暴風夜', html: '<p>山屋外風雨交加，沒有床位的人只能靠自己的裝備撐過一夜。</p><ul class="lines">' +
+      inf.lines.map(l => '<li class="' + l.kind + '">' + seatB(G.players[l.pid]) + '<span>' + esc(l.text) + '</span></li>').join('') + '</ul>', buttons: [{ label: '看結局', value: true, primary: true }] });
+  },
+  end: async inf => {
+    const r = inf.result;
+    const rows = G.players.map(p => {
+      const x = r.rows[p.id], win = r.winners.indexOf(p.id) >= 0;
+      return '<tr><td>' + seatB(p) + ' ' + p.role.name + (win ? ' ' + ic('star', '') : '') + '</td><td>' + (x.survived ? (p.bed ? '床位' : (p.hero ? '英雄' : '生還')) : '出局') + '</td><td class="num">' + x.bed + '</td><td class="num">' + x.hero + '</td><td class="num">' + x.goodwill + '</td><td class="num"><b>' + x.total + '</b></td></tr>';
+    }).join('');
+    const epi = G.players.map(p => '<p class="epi"><b>' + p.role.name + '</b>　' + esc(r.rows[p.id].epilogue) + '</p>').join('');
+    const winTxt = r.winners.length ? '勝者：' + r.winners.map(i => G.players[i].role.name).join('、') + '（' + r.rows[r.winners[0]].total + ' 分）' : '沒有人生還';
+    const html = '<div class="story-box"><b>結局「' + r.ending.title + '」</b><br>' + esc(r.ending.text) + '</div>' +
+      '<p><b>' + winTxt + '</b>　平均善意 ' + r.avg.toFixed(1) + '</p>' +
+      '<div class="scroll-x"><table class="res"><thead><tr><th>角色</th><th>結果</th><th class="num">床位</th><th class="num">英雄</th><th class="num">善意</th><th class="num">總分</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      epi + '<div class="tipbox"><b>帶走這六件事</b>' + TIPS_ALL.map(t => '<div><b style="display:inline;font-size:inherit;letter-spacing:0;color:inherit">' + t[0] + '：</b>' + esc(t[1]) + '</div>').join('') + '</div>';
+    const btns = net.mode === 'local' ? [{ label: '回設定', value: 'setup' }, { label: '再玩一次', value: 'again', primary: true }]
+      : (net.mode === 'host' ? [{ label: '回房間大廳', value: 'lobby', primary: true }] : [{ label: '關閉', value: 'close', primary: true }]);
+    const again = await modal({ eyebrow: '遊戲結束', title: r.survivors ? '天亮了' : '洪水吞沒了稜線', html: html, buttons: btns });
+    if (net.mode === 'host') returnToLobby();
+    else if (net.mode === 'client') { /* 等房主把大家帶回大廳 */ }
+    else if (again === 'again') startGame(); else showSetup();
+  }
+};
+
+/* ---------- 規則／圖鑑 ---------- */
+function rulesHTML() {
+  return '<div class="rules">' +
+    '<h3>目標</h3><p>洪水每天漲高。你要在 8 天內一層一層搭路線、爬到第 5 層的稜線山屋，搶一張床位；床位永遠比人少 1 張。得分 = 床位 5 + 善意（最多 6）；把床位讓給別人成為「英雄」則得 8 分（取代床位分）。出局者 0 分。</p>' +
+    '<h3>一天的流程</h3><ul><li><b>日出</b>：翻出今日危險；第 1、3、5、7 天有日誌事件。</li><li><b>行動</b>：共 3 輪，每輪每人做一個行動。</li><li><b>黃昏</b>：先處理危險（打對策牌化解，否則受罰）→ 路人移動 → 洪水檢查（低於水位線的人出局）→ 手牌上限 6 張。</li></ul>' +
+    '<h3>行動</h3><ul><li><b>補給</b>：抽 5 張補給牌，留 3 張。補給牌堆裡有資源牌，也有一部分對策牌（求生毯、雨衣、地圖、急救包）。</li><li><b>搜索</b>：逐張翻探索牌，可隨時收手；第 2 張陷阱出現，翻出的牌全丟。</li><li><b>搭路線</b>：用手牌上的圖示湊齊該層需求（自動選最省的組合）。完成第 5 層會領一個床位。</li><li><b>幫助</b>：交 1 張牌給別人，善意 +1；每天最多 2 次。</li><li><b>讓位</b>：有床位的人把床位讓給第 5 層還沒床的人，成為英雄。</li></ul>' +
+    '<h3>各層需求</h3><table><tr><th>層</th><th>地帶</th><th>需求</th></tr>' + E.LAYERS.map((L, i) => '<tr><td>' + (i + 1) + '</td><td>' + L.zone + '<br><span class="dim">' + L.alt + '</span></td><td>' + needChips(L.need) + '</td></tr>').join('') + '</table>' +
+    '<h3>六種危險</h3><table><tr><th>危險</th><th>誰受影響</th><th>怎麼化解</th></tr>' + Object.keys(E.HAZARDS).map(k => '<tr><td><b>' + E.HAZARDS[k].name + '</b></td><td>' + E.HAZARDS[k].who + '</td><td>' + counterText(k) + '</td></tr>').join('') + '</table>' +
+    '<h3>洪水線</h3><p>第 1–8 天晚上的水位：' + E.MIN_SAFE.join('、') + '。層數低於水位的人被淹沒。第 8 天結束後是暴風夜：沒有床位的人必須打出〔保暖〕＋〔避風雨〕才撐得過。</p>' +
+    '<h3>2 人局</h3><p>多一位「路人」NPC：從第 3 天起每天自己上一層，你幫他一張牌他多走一層；床位 2 個，第 7 天不倒屋頂。</p>' +
+    '<h3>難度</h3><p>「標準」：沒化解棄牌類危險時棄 2 張。「輕鬆」：只棄 1 張。</p></div>';
+}
+function dexHTML() {
+  return '<div class="dex">' + E.LAYERS.map((L, i) => {
+    const got = discovered.has(i + 1);
+    return '<div class="lv' + (got ? '' : ' lock') + '"><h3>第 ' + (i + 1) + ' 層・' + L.zone + '　<span class="dim" style="font-size:13px;font-family:var(--sans)">' + L.alt + '</span></h3>' +
+      (got ? L.species.map(s => '<div class="sp2"><b>' + esc(s.name) + '</b>　' + esc(s.fact) + '</div>').join('') : '<p class="dim sp2">還沒有人走到這一層。</p>') + '</div>';
+  }).join('') + '<p class="hint">內容為遊戲化簡化版，請對照林業及自然保育署、國家公園署等官方資料再確認。</p></div>';
+}
+const showRules = () => info({ title: '遊戲規則', html: rulesHTML() });
+const showDex = () => info({ title: '山林圖鑑', html: dexHTML(), eyebrow: '走到哪一層，就解鎖哪一層的物種' });
+
+/* ---------- 設定畫面 ---------- */
+function showSetup() {
+  runId++; closeModals(); clearPrompt(); G = null;
+  showScreen('setup');
+  renderSetup(); window.scrollTo(0, 0);
+}
+function seg(el, opts, cur, onPick) {
+  el.innerHTML = '';
+  opts.forEach(o => { const b = h('<button type="button" aria-pressed="' + (o.v === cur) + '">' + o.l + '</button>'); b.onclick = () => onPick(o.v); el.appendChild(b); });
+}
+function renderSetup() {
+  const mp = $('#modePanel');
+  mp.hidden = !ONLINE;
+  if (ONLINE) {
+    seg($('#playSeg'), [{ v: false, l: '同一台裝置' }, { v: true, l: '多裝置連線' }], settings.online, v => { settings.online = v; renderSetup(); });
+    $('#playHint').textContent = settings.online ? '每個人用自己的手機或電腦加入同一個房間，一人建立房間、其他人輸入代碼。' : '大家輪流使用同一台裝置，換人時會先蓋住手牌。';
+    $('#localPanels').hidden = settings.online;
+    $('#startBtn').textContent = settings.online ? '建立或加入房間' : '出發上山';
+  }
+  seg($('#cntSeg'), [2, 3, 4, 5].map(n => ({ v: n, l: n + ' 人' })), settings.n, v => { settings.n = v; renderSetup(); });
+  const rows = $('#seatRows'); rows.innerHTML = '';
+  for (let i = 0; i < settings.n; i++) {
+    const r = h('<div class="row seatrow"><span><span class="seat" style="background:' + SEAT_COL[i] + '">' + (i + 1) + '</span>　座位 ' + (i + 1) + '</span><span class="seg"></span></div>');
+    seg($('.seg', r), [{ v: false, l: '真人' }, { v: true, l: '電腦' }], settings.bots[i], v => { settings.bots[i] = v; renderSetup(); });
+    rows.appendChild(r);
+  }
+  const hs = settings.bots.slice(0, settings.n).filter(b => !b).length;
+  $('#seatHint').textContent = (hs === 0 ? '全部是電腦：觀戰模式，看電腦怎麼爬山。' : hs === 1 ? '一位真人 + 電腦：你的手牌隨時看得到。' : hs + ' 位真人同一台裝置輪流：換人時會先蓋住手牌。') + '　床位 ' + (settings.n === 2 ? '2 個，並加入「路人」。' : (settings.n - 1) + ' 個（比人少 1 個）。');
+  seg($('#modeSeg'), [{ v: false, l: '標準' }, { v: true, l: '輕鬆' }], settings.easy, v => { settings.easy = v; renderSetup(); });
+  $('#modeHint').textContent = settings.easy ? '輕鬆：沒化解「迷路、脫水、受傷、暴風雨」時只棄 1 張牌。' : '標準：沒化解時棄 2 張牌。電腦玩家的存活率約 3–6 成，是會有人被洪水追上的難度。2 人局偏難，建議選輕鬆。';
+}
+
+/* ---------- 開始遊戲 ---------- */
+async function startGame() {
+  const my = ++runId;
+  closeModals(); clearPrompt();
+  const host = net.mode === 'host';
+  const cfg = host ? net.seats.slice(0, settings.n).map(s => ({ bot: s.kind === 'bot', remote: s.kind === 'remote', nick: s.nick, conn: s.conn }))
+                   : settings.bots.slice(0, settings.n).map(b => ({ bot: b }));
+  G = E.newGame({ seats: cfg.map(c => ({ bot: c.bot })), easy: settings.easy });
+  if (host) { net.seatConn = {}; G.players.forEach((p, i) => { p.nick = cfg[i].nick || ''; p.remote = !!cfg[i].remote; if (p.remote) net.seatConn[i] = cfg[i].conn; }); net.inGame = true; net.pending = {}; net.me = 0; }
+  humans = G.players.filter(p => !p.bot);
+  viewer = host ? 0 : (humans.length === 1 ? humans[0].id : null);
+  discovered = new Set(); boardBuilt = false;
+  showScreen('game');
+  buildBoard(); render(); window.scrollTo(0, 0);
+  const ctx = makeCtx(my);
+  await ctx.show({ type: 'intro' });
+  if (my !== runId) return;
+  try { await E.runGame(G, ctx); } catch (e) { console.error(e); }
+}
+
+/* ---------- 畫面切換 ---------- */
+function showScreen(name) {
+  $('#setup').hidden = name !== 'setup';
+  $('#game').hidden = name !== 'game';
+  $('#lobby').hidden = name !== 'lobby';
+}
+
+/* ================= 多裝置連線 ================= */
+const sendTo = (conn, m) => { try { conn.send(m); } catch (e) {} };
+function randCode() { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+function cleanNick(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12); }
+
+function leaveNet() {
+  try { if (net.peer) net.peer.destroy(); } catch (e) {}
+  Object.assign(net, { mode: 'local', me: -1, code: '', peer: null, hostConn: null, pending: {}, seats: [], inGame: false, lobby: 'choose', lobbyData: null, err: '' });
+  runId++; closeModals(); clearPrompt(); G = null; boardBuilt = false; humans = []; viewer = null;
+  showSetup();
+}
+function lobbyError(msg) { net.err = msg; net.lobby = net.mode === 'host' ? 'host' : 'choose'; if (net.mode !== 'host') { try { if (net.peer) net.peer.destroy(); } catch (e) {} net.peer = null; net.mode = 'local'; } showScreen('lobby'); renderLobby(); }
+
+/* ---- 房主 ---- */
+function hostOpen() {
+  const P = PeerCtor(); if (!P) { lobbyError('這個頁面沒有載入連線元件，請改用完整的網頁版。'); return; }
+  net.mode = 'host'; net.lobby = 'opening'; net.err = ''; net.inGame = false;
+  showScreen('lobby'); renderLobby();
+  const code = randCode(); net.code = code;
+  const peer = new P('ridge-' + code); net.peer = peer;
+  peer.on('open', () => {
+    net.lobby = 'host';
+    net.seats = [{ kind: 'host', nick: net.nick || '房主' }, { kind: 'open' }, { kind: 'open' }, { kind: 'open' }, { kind: 'open' }];
+    renderLobby();
+  });
+  peer.on('error', e => {
+    if (e && e.type === 'unavailable-id') { try { peer.destroy(); } catch (_) {} hostOpen(); }
+    else if (net.lobby === 'opening') lobbyError('無法連上連線服務（' + (e && e.type) + '），請稍後再試。');
+  });
+  peer.on('connection', conn => {
+    conn.on('data', m => onHostMsg(conn, m));
+    conn.on('close', () => onHostClose(conn));
+  });
+}
+function lobbySeatsPublic() { return net.seats.slice(0, settings.n).map(s => ({ kind: s.kind, nick: s.nick || '' })); }
+function sendLobbyAll() {
+  net.seats.slice(0, settings.n).forEach((s, i) => { if (s.kind === 'remote') sendTo(s.conn, { t: 'lobby', code: net.code, n: settings.n, easy: settings.easy, seats: lobbySeatsPublic(), you: i }); });
+}
+function onHostMsg(conn, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    if (conn.seat != null) return;
+    if (net.inGame) { sendTo(conn, { t: 'reject', why: '遊戲已經開始了，請等下一局。' }); return; }
+    const i = net.seats.slice(0, settings.n).findIndex((s, k) => k > 0 && s.kind === 'open');
+    if (i < 0) { sendTo(conn, { t: 'reject', why: '房間已經滿了。' }); return; }
+    net.seats[i] = { kind: 'remote', nick: cleanNick(m.nick) || ('玩家' + (i + 1)), conn: conn };
+    conn.seat = i; sendLobbyAll(); renderLobby();
+  } else if ((m.t === 'ans' || m.t === 'ack') && conn.seat != null) {
+    const pd = net.pending[m.id];
+    if (pd && pd.pid === conn.seat) { delete net.pending[m.id]; pd.res(m.t === 'ans' ? m.v : true); render(); }
+  }
+}
+function resolveSeatPending(pid) {
+  Object.keys(net.pending).forEach(id => {
+    const pd = net.pending[id]; if (pd.pid !== pid) return;
+    delete net.pending[id];
+    pd.res(pd.kind === 'ask' ? E.botAnswer(G, pd.req) : true);
+  });
+}
+function onHostClose(conn) {
+  if (conn.seat == null) return;
+  const i = conn.seat;
+  if (!net.inGame) { if (net.seats[i] && net.seats[i].conn === conn) { net.seats[i] = { kind: 'open' }; sendLobbyAll(); renderLobby(); } return; }
+  const p = G && G.players[i];
+  if (p && p.remote && !p.bot) {
+    p.bot = true; G.log.push({ day: G.day, text: (p.nick || p.role.name) + ' 斷線了，改由電腦代打。', kind: 'bad' });
+    resolveSeatPending(i); render();
+  }
+  if (net.seats[i]) net.seats[i] = { kind: 'open' };
+}
+function takeover(pid) {
+  const p = G && G.players[pid]; if (!p || !p.remote || p.bot) return;
+  p.bot = true; G.log.push({ day: G.day, text: (p.nick || p.role.name) + ' 改由電腦代打。', kind: 'info' });
+  const c = net.seatConn && net.seatConn[pid]; if (c) sendTo(c, { t: 'kicked', why: '房主讓電腦接手了你的角色。' });
+  resolveSeatPending(pid); render();
+}
+function waitChip() {
+  const ids = Object.keys(net.pending).map(k => net.pending[k].pid).filter((v, i, a) => a.indexOf(v) === i);
+  if (!ids.length || !G) return '';
+  return '<span class="chip" style="background:var(--accent-soft)">等待 ' + ids.map(i => esc(G.players[i].nick || G.players[i].role.name)).join('、') + '…</span>';
+}
+
+/* ---- 快照／詢問／彈窗（房主 → 玩家） ---- */
+function snapFor(pid) {
+  return {
+    day: G.day, phase: G.phase, round: G.round, turn: G.turn, beds: G.beds, bedsTotal: G.bedsTotal, bedsLost: G.bedsLost,
+    penalty: G.penalty, supplyDraw: G.supplyDraw, supplyKeep: G.supplyKeep, today: G.today, preview: G.preview, n: G.n, npc: G.npc,
+    nS: G.supply.length + G.supplyDiscard.length, nE: G.explore.length + G.exploreDiscard.length, log: G.log.slice(-40), discovered: [...discovered],
+    players: G.players.map(p => ({ id: p.id, role: p.role, bot: p.bot, layer: p.layer, goodwill: p.goodwill, out: p.out, outWhy: p.outWhy, bed: p.bed, hero: p.hero,
+      builtToday: p.builtToday, helpToday: p.helpToday, nick: p.nick || '', remote: !!p.remote, hand: p.id === pid ? p.hand : p.hand.map(() => 0) }))
+  };
+}
+function flushSnap() {
+  clearTimeout(net.snapTimer); net.snapTimer = 0;
+  if (!G || net.mode !== 'host') return;
+  Object.keys(net.seatConn || {}).forEach(k => { const p = G.players[k]; if (p && p.remote && !p.bot) sendTo(net.seatConn[k], { t: 'snap', s: snapFor(+k) }); });
+}
+function scheduleSnap() { if (!net.snapTimer) net.snapTimer = setTimeout(flushSnap, 50); }
+function remoteCall(p, kind, payload) {
+  return new Promise(res => {
+    const id = ++net.seq;
+    net.pending[id] = { pid: p.id, kind: kind, req: payload.req, res: res };
+    flushSnap();
+    sendTo(net.seatConn[p.id], Object.assign({ t: kind, id: id }, payload));
+    render();
+  });
+}
+const remoteAsk = (p, req) => remoteCall(p, 'ask', { req: req });
+const remoteShow = (p, inf) => remoteCall(p, 'show', { info: inf });
+async function hostShow(inf) {
+  flushSnap();
+  const own = ['species', 'searchResult'].indexOf(inf.type) >= 0;
+  const targets = own ? [G.players[inf.pid]] : G.players.filter(p => !p.bot);
+  await Promise.all(targets.map(p => (p.remote ? (p.bot ? null : remoteShow(p, inf)) : SHOW[inf.type](inf))));
+}
+function startOnline() {
+  if (net.seats.slice(0, settings.n).some(s => s.kind === 'open')) return;
+  net.seats.slice(0, settings.n).forEach(s => { if (s.kind === 'remote') sendTo(s.conn, { t: 'start' }); });
+  startGame();
+}
+function returnToLobby() {
+  runId++; net.inGame = false; net.pending = {}; G = null; boardBuilt = false; closeModals(); clearPrompt();
+  net.seats.forEach((s, i) => { if (s.kind === 'remote' && (!s.conn || !s.conn.open && s.conn.open !== undefined)) net.seats[i] = { kind: 'open' }; });
+  net.lobby = 'host'; showScreen('lobby'); renderLobby(); sendLobbyAll();
+}
+
+/* ---- 玩家端 ---- */
+function joinRoom(code) {
+  const P = PeerCtor(); if (!P) { lobbyError('這個頁面沒有載入連線元件。'); return; }
+  net.mode = 'client'; net.lobby = 'joining'; net.err = ''; net.code = code; net.me = -1; net.inGame = false;
+  showScreen('lobby'); renderLobby();
+  const peer = new P(); net.peer = peer;
+  let opened = false;
+  const to = setTimeout(() => { if (!opened) lobbyError('連不上房間 ' + code.toUpperCase() + '，請確認代碼，或請房主重新建立。'); }, 15000);
+  peer.on('open', () => {
+    const conn = peer.connect('ridge-' + code, { serialization: 'json', reliable: true });
+    net.hostConn = conn;
+    conn.on('open', () => { opened = true; clearTimeout(to); sendTo(conn, { t: 'hello', nick: net.nick }); });
+    conn.on('data', onClientMsg);
+    conn.on('close', onHostLost);
+  });
+  peer.on('error', e => { clearTimeout(to); if (!opened) lobbyError(e && e.type === 'peer-unavailable' ? '找不到房間 ' + code.toUpperCase() + '，請確認代碼。' : '連線失敗（' + (e && e.type) + '）'); });
+}
+function onHostLost() {
+  if (net.mode !== 'client') return;
+  const f = () => { leaveNet(); };
+  if (!$('#modal').hidden) { $('#modal').hidden = true; }
+  modal({ title: '連線中斷', html: '<p>和房主的連線斷了。</p>', buttons: [{ label: '回首頁', value: true, primary: true }] }).then(f);
+}
+function onClientMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  switch (m.t) {
+    case 'lobby':
+      net.lobbyData = m; net.me = m.you; net.lobby = 'client'; net.inGame = false;
+      if (G) { runId++; G = null; boardBuilt = false; closeModals(); clearPrompt(); }
+      showScreen('lobby'); renderLobby(); break;
+    case 'reject': lobbyError(m.why || '無法加入。'); break;
+    case 'kicked': lobbyError(m.why || '你被請出房間了。'); break;
+    case 'start': net.inGame = true; boardBuilt = false; runId++; closeModals(); clearPrompt(); break;
+    case 'snap': {
+      const s = m.s; s.supply = new Array(s.nS); s.supplyDiscard = []; s.explore = new Array(s.nE); s.exploreDiscard = [];
+      G = s; discovered = new Set(s.discovered); viewer = net.me; humans = [G.players[net.me]];
+      if (!boardBuilt) { showScreen('game'); buildBoard(); window.scrollTo(0, 0); }
+      render(); break;
+    }
+    case 'ask': {
+      const req = m.req, p = G && G.players[req.pid]; if (!p) return;
+      viewer = net.me; render();
+      PROMPTS[req.type](req, p).then(v => { clearPrompt(); render(); sendTo(net.hostConn, { t: 'ans', id: m.id, v: v }); });
+      break;
+    }
+    case 'show':
+      SHOW[m.info.type](m.info).then(() => sendTo(net.hostConn, { t: 'ack', id: m.id }));
+      break;
+  }
+}
+
+/* ---- 大廳畫面 ---- */
+function renderLobby() {
+  const el = $('#lobbyBody'); if (!el) return;
+  const st = net.lobby, err = net.err ? '<p class="errmsg" role="alert">' + esc(net.err) + '</p>' : '';
+  if (st === 'choose') {
+    el.innerHTML = '<h2>多裝置連線</h2><p class="hint">每個人用自己的手機或電腦，在同一個房間裡一起玩。</p>' + err +
+      '<div class="panel stackp"><label class="lab">你的暱稱<input id="nickIn" class="inp" maxlength="12" placeholder="例如：小明" value="' + esc(net.nick) + '"></label>' +
+      '<div class="startbar"><button class="btn primary" id="mkRoom">建立房間（當房主）</button></div>' +
+      '<hr style="border:0;border-top:1px dashed var(--line);width:100%"><label class="lab">已有房間代碼？<input id="codeIn" class="inp mono" maxlength="4" placeholder="4 碼" value="' + esc(net.joinCode) + '" style="text-transform:lowercase;letter-spacing:.2em"></label>' +
+      '<div class="startbar"><button class="btn" id="jnRoom">加入房間</button></div></div>' +
+      '<div class="startbar" style="margin-top:12px"><button class="btn" id="lbBack">← 回到設定</button></div>';
+    $('#nickIn').oninput = e => { net.nick = cleanNick(e.target.value); };
+    $('#codeIn').oninput = e => { net.joinCode = e.target.value.trim().toLowerCase(); };
+    $('#mkRoom').onclick = () => { net.nick = cleanNick($('#nickIn').value) || '房主'; hostOpen(); };
+    $('#jnRoom').onclick = () => { net.nick = cleanNick($('#nickIn').value) || '玩家'; const c = $('#codeIn').value.trim().toLowerCase(); if (c.length !== 4) { net.err = '請輸入 4 碼房間代碼。'; renderLobby(); return; } joinRoom(c); };
+    $('#lbBack').onclick = () => { net.err = ''; showSetup(); };
+  } else if (st === 'opening' || st === 'joining') {
+    el.innerHTML = '<h2>' + (st === 'opening' ? '正在建立房間…' : '正在加入房間 ' + esc(net.code.toUpperCase()) + '…') + '</h2><p class="hint thinking">連線中</p><div class="startbar"><button class="btn" id="lbCancel">取消</button></div>';
+    $('#lbCancel').onclick = () => { leaveNet(); };
+  } else if (st === 'host') {
+    const link = location.href.split('#')[0].split('?')[0] + '?room=' + net.code;
+    let rows = '';
+    for (let i = 0; i < settings.n; i++) {
+      const s = net.seats[i];
+      let right;
+      if (i === 0) right = '<span class="chip">你（房主）</span>';
+      else if (s.kind === 'remote') right = '<span class="chip" style="background:var(--accent-soft)">' + esc(s.nick) + ' 已加入</span><button class="btn sm" data-kick="' + i + '">請他離開</button>';
+      else right = '<span class="seg" data-seg="' + i + '"></span>';
+      rows += '<div class="row seatrow"><span><span class="seat" style="background:' + SEAT_COL[i] + '">' + (i + 1) + '</span>　座位 ' + (i + 1) + '</span><span class="row" style="gap:8px">' + right + '</span></div>';
+    }
+    const open = net.seats.slice(0, settings.n).filter(s => s.kind === 'open').length;
+    el.innerHTML = '<h2>房間大廳</h2>' + err +
+      '<div class="panel"><div class="hint">請其他玩家輸入這組代碼，或打開下面的連結：</div><div class="code mono" id="roomCode">' + esc(net.code.toUpperCase()) + '</div>' +
+      '<div class="startbar"><button class="btn sm" id="cpLink">複製連結</button><span class="hint" id="cpMsg"></span></div><div class="hint" style="word-break:break-all;margin-top:4px">' + esc(link) + '</div></div>' +
+      '<div class="panel" style="margin-top:12px"><div class="row"><b>人數</b><div class="seg" id="lbCnt"></div></div><div id="lbSeats" style="margin-top:6px">' + rows + '</div>' +
+      '<div class="row" style="margin-top:10px"><b>難度</b><div class="seg" id="lbMode"></div></div></div>' +
+      '<div class="startbar" style="margin-top:12px"><button class="btn primary" id="lbStart"' + (open ? ' disabled' : '') + '>開始遊戲</button><button class="btn" id="lbLeave">關閉房間</button>' +
+      '<span class="hint">' + (open ? '還有 ' + open + ' 個座位在等人——可以改成電腦。' : '座位都滿了，可以開始。') + '</span></div>';
+    seg($('#lbCnt'), [2, 3, 4, 5].map(n => ({ v: n, l: n + ' 人' })), settings.n, v => {
+      settings.n = v;
+      net.seats.forEach((s, i) => { if (i >= v && s.kind === 'remote') { sendTo(s.conn, { t: 'kicked', why: '房主調整了人數。' }); s.conn.seat = null; net.seats[i] = { kind: 'open' }; } });
+      renderLobby(); sendLobbyAll();
+    });
+    seg($('#lbMode'), [{ v: false, l: '標準' }, { v: true, l: '輕鬆' }], settings.easy, v => { settings.easy = v; renderLobby(); sendLobbyAll(); });
+    el.querySelectorAll('[data-seg]').forEach(sp => { const i = +sp.dataset.seg; seg(sp, [{ v: 'open', l: '等玩家' }, { v: 'bot', l: '電腦' }], net.seats[i].kind, v => { net.seats[i] = { kind: v }; renderLobby(); sendLobbyAll(); }); });
+    el.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const i = +b.dataset.kick, s = net.seats[i]; sendTo(s.conn, { t: 'kicked', why: '房主請你離開房間。' }); s.conn.seat = null; net.seats[i] = { kind: 'open' }; renderLobby(); });
+    $('#cpLink').onclick = () => { const t = link; const done = ok => { $('#cpMsg').textContent = ok ? '已複製' : '請手動選取連結複製'; }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); } };
+    $('#lbStart').onclick = startOnline;
+    $('#lbLeave').onclick = leaveNet;
+  } else if (st === 'client') {
+    const d = net.lobbyData;
+    const rows = d.seats.map((s, i) => '<div class="row seatrow"><span><span class="seat" style="background:' + SEAT_COL[i] + '">' + (i + 1) + '</span>　座位 ' + (i + 1) + '</span><span class="chip"' + (i === d.you ? ' style="background:var(--accent-soft)"' : '') + '>' + (s.kind === 'host' ? esc(s.nick) + '（房主）' : s.kind === 'remote' ? esc(s.nick) + (i === d.you ? '（你）' : '') : s.kind === 'bot' ? '電腦' : '等待加入…') + '</span></div>').join('');
+    el.innerHTML = '<h2>已加入房間 ' + esc(d.code.toUpperCase()) + '</h2>' + err + '<div class="panel">' + rows + '<p class="hint" style="margin-top:8px">難度：' + (d.easy ? '輕鬆' : '標準') + '。等房主按「開始遊戲」。</p></div><div class="startbar" style="margin-top:12px"><button class="btn" id="lbLeave">離開房間</button></div>';
+    $('#lbLeave').onclick = leaveNet;
+  }
+}
+
+/* ---------- 綁定 ---------- */
+$('#startBtn').onclick = () => { if (ONLINE && settings.online) { net.lobby = 'choose'; net.err = ''; showScreen('lobby'); renderLobby(); } else startGame(); };
+$('#rulesBtn0').onclick = showRules; $('#rulesBtn').onclick = showRules;
+$('#dexBtn').onclick = showDex;
+$('#themeBtn0').onclick = toggleTheme; $('#themeBtn').onclick = toggleTheme;
+$('#quitBtn').onclick = () => { if (net.mode !== 'local') { modal({ title: '離開房間？', html: '<p>' + (net.mode === 'host' ? '你是房主，離開後這個房間會關閉，所有人都會斷線。' : '離開後你的角色會由電腦接手。') + '</p>', buttons: [{ label: '繼續玩', value: false }, { label: '離開', value: true, primary: true }] }).then(v => { if (v) leaveNet(); }); } else if (G && !G.over) { modal({ title: '離開這局？', html: '<p>目前的進度不會保留。</p>', buttons: [{ label: '繼續玩', value: false }, { label: '回設定', value: true, primary: true }] }).then(v => { if (v) showSetup(); }); } else showSetup(); };
+$('#speedBtn').onclick = () => { fast = !fast; $('#speedBtn').textContent = '速度：' + (fast ? '快' : '一般'); $('#speedBtn').setAttribute('aria-pressed', fast); };
+renderSetup();
+try { const q = new URLSearchParams(location.search).get('room'); if (ONLINE && q && /^[a-z0-9]{4}$/i.test(q)) { settings.online = true; net.joinCode = q.toLowerCase(); net.lobby = 'choose'; showScreen('lobby'); renderLobby(); } } catch (e) {}
+window.__ridge = { G: () => G, settings: settings, start: startGame, net: net };
+})();
+
+</script>
+
+</body></html>
