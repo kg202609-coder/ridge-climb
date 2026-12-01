@@ -1226,7 +1226,7 @@ const CARD_ART = {"水": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wB
 function cardHTML(c, o) {
   o = o || {};
   const g = c.glyphs.map(x => ic(x)).join('');
-  const sub = c.kind === 'counter' ? c.tags.map(t => '〔' + TAGN[t] + '〕').join('') : cardKind(c);
+  const sub = cardKind(c);
   const cls = 'pcard c-' + c.glyphs[0] + (c.kind === 'trap' ? ' trap' : '') + (o.sel ? ' sel' : '') + (o.sm ? ' sm' : '') + (CARD_ART[c.name] ? ' has-art' : '');
   const inner = (CARD_ART[c.name] ? '<span class="art" style="background-image:url(' + CARD_ART[c.name] + ')"></span>' : '') + '<span class="g">' + g + '</span><span class="n">' + esc(c.name) + '</span><span class="k">' + sub + '</span>';
   if (o.static) return '<div class="' + cls + '">' + inner + '</div>';
