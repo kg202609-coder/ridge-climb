@@ -191,6 +191,10 @@ button.pcard.has-art{padding:0 4px 5px}
 #dock .hand .empty{align-self:center}
 #dock .hand .handcount{flex:0 0 100%;text-align:center;font-size:13px;order:9}
 @media (max-width:520px){#dock .hand .pcard{width:calc((100% - 24px)/3);min-width:96px}}
+.emtscene{font-family:var(--serif);border-left:4px solid var(--bad);padding-left:12px;margin:2px 0 10px;line-height:1.8}
+.emtans{border-radius:8px;padding:8px 12px;margin:8px 0}
+.emtans.ok{background:color-mix(in srgb,var(--good) 14%,var(--surface));border:1px solid var(--good)}
+.emtans.no{background:var(--accent-soft);border:1px solid var(--line)}
 .pcard.back{background:repeating-linear-gradient(45deg,var(--accent-soft) 0 6px,var(--surface2) 6px 12px);justify-content:center;color:var(--muted)}
 .pcard.sm{width:62px;height:84px;padding-top:6px}
 .pcard.sm .g{font-size:20px;margin-top:5px}
@@ -311,9 +315,6 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
       <div class="sub">一款關於山、水與人的故事</div>
     </div>
   </div>
-  <ul class="facts" aria-label="遊戲資訊">
-    <li><b>2–5</b>人</li><li><b>30–40</b>分鐘</li><li><b>8</b>個夜晚</li><li><b>5</b>個海拔帶</li>
-  </ul>
 
   <div class="setup-grid">
     <p class="story">凌晨三點，手機同時響起警報。大雨連下了九天，水庫開始洩洪，平原一寸一寸被淹沒。收音機沙沙作響：<em class="radio">「……稜線山屋……尚有床位……請往高處走……」</em><br>你們互不相識，卻都往同一座山走。水每天都漲得更高，而山屋的床位，永遠比人少一張。</p>
@@ -334,6 +335,9 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
       <div class="row"><h2 id="sh2" style="font-size:18px">難度</h2>
         <div class="seg" role="group" aria-label="難度" id="modeSeg"></div></div>
       <p class="hint" id="modeHint" style="margin-top:6px"></p>
+      <div class="row" style="margin-top:14px"><h2 style="font-size:18px">急救情境</h2>
+        <div class="seg" role="group" aria-label="急救情境" id="emtSeg"></div></div>
+      <p class="hint" id="emtHint" style="margin-top:6px"></p>
     </section>
     </div>
 
@@ -536,6 +540,43 @@ function buildDecks(rng, cfg) {
   return { supply, explore, hazards: hazards.slice(0, 8) };
 }
 
+
+/* ---------- 急救情境（EMT 課程內容的遊戲化題目） ---------- */
+const EMT_TOPIC = { sys: '體系與法規', vit: '身體構造與生命徵象', bls: '基本救命術（BLS）', trauma: '創傷與基本救護技術', assess: '傷病患評估與情境演練', mass: '大量傷病患處置' };
+const EMT_CAP = 4, EMT_MAX_GAME = 6;
+const EMT_BANK = [{"id": "sys1", "t": "sys", "tr": ["lost", "fog"], "s": "濃霧中，{v} 的腳踝腫到無法走路，手機只剩一格訊號。", "q": "撥 119 求救時，最優先要說清楚什麼？", "a": ["所在位置（步道名稱、里程牌或周圍地標）、傷病狀況與人數", "自己的全名和身分證字號", "希望救護車幾點抵達"], "w": "119 派遣要先知道「在哪裡、怎麼了、幾個人」才能派對的資源。山區可講步道名稱、里程牌或明顯地標，並保持電話暢通。"}, {"id": "sys2", "t": "sys", "tr": ["lost", "fog", "storm"], "s": "同行的人慌了：「我們是不是不該亂動傷者？萬一做錯要負責怎麼辦？」", "q": "依緊急醫療救護法，一般民眾為免除他人生命的急迫危險而施予急救，責任怎麼看？", "a": ["適用民法、刑法緊急避難的免責規定，善意急救不必過度擔心", "一律要負全責，所以不要碰", "只有醫護人員才可以急救，民眾不可以"], "w": "緊急醫療救護法有保障善意急救者的規定。仍要在自己學過的範圍內施救；實際條文請以最新法規為準。"}, {"id": "sys3", "t": "sys", "tr": ["lost", "storm", "night"], "s": "有人問：「119 來的救護人員到底負責什麼？」", "q": "救護人員（EMT）在「到院前」階段最主要的任務是？", "a": ["在現場做緊急救護、穩定傷病情，並送往適當醫院", "只負責開車，不做任何處置", "現場診斷並開立長期處方"], "w": "緊急醫療救護體系把「報案、到院前救護、送醫與急診」串成一條線，EMT 負責到院前的現場處置與送醫。"}, {"id": "sys4", "t": "sys", "tr": ["fog", "lost"], "s": "營火旁有人好奇：救護人員有分級嗎？", "q": "台灣的救護技術員 EMT-1、EMT-2、EMT-P 是依什麼區分？", "a": ["受訓時數與可執行的救護技術範圍", "年齡大小", "所屬縣市"], "w": "初級（EMT-1）、中級（EMT-2）、高級（EMT-P）依訓練內容與能執行的處置範圍區分。"}, {"id": "sys5", "t": "sys", "tr": ["mud", "injury", "fog"], "s": "{v} 的手臂變形，同行的人想「幫他把骨頭拉回去」。", "q": "民眾急救的界線，下列哪個比較恰當？", "a": ["做自己受過訓練的基本處置，其餘維持穩定、等待專業救護", "只要有人受傷就多做一些，越多越好", "完全不靠近傷者，等救護車"], "w": "急救的目標是穩定傷勢、避免惡化，不是把傷治好。超出訓練的處置（例如把骨頭復位）可能造成更大傷害。"}, {"id": "vit1", "t": "vit", "tr": ["hypothermia"], "s": "{v} 全身發抖、說話含糊，摸起來冰冷。", "q": "失溫者原本一直發抖，突然「不再發抖」而且變得昏沉，代表什麼？", "a": ["可能已進入更嚴重的失溫，要更積極保暖並盡快求援", "已經恢復了，可以繼續趕路", "只是累了，讓他睡一下就好"], "w": "發抖是身體產熱的反應；發抖停止又意識變差，可能是失溫惡化的警訊。"}, {"id": "vit2", "t": "vit", "tr": ["hypothermia", "storm"], "s": "{v} 渾身濕透，嘴唇發紫，意識還清楚。", "q": "下列哪個處置較適當？", "a": ["換下濕衣、隔離地面，用毯子包住全身（含頭部），可給溫熱含糖飲料", "用力搓揉四肢幫他取暖", "讓他喝點酒暖身"], "w": "濕衣和冰冷地面會持續帶走熱量。用力搓揉四肢可能傷到組織，酒精也會增加熱量散失。"}, {"id": "vit3", "t": "vit", "tr": ["altitude"], "s": "{v} 頭痛、噁心，走路不穩。你手邊有血氧機。", "q": "關於血氧飽和度 SpO2，下列哪個說法比較正確？", "a": ["高海拔血氧本來就會偏低，若明顯偏低（例如低於 90%）又有症狀，要停止上升並考慮下降、求援", "只要有數字就代表沒事", "血氧越低越應該繼續往上走去適應"], "w": "血氧要和症狀一起判讀。症狀加重或血氧明顯偏低，就要停止上升，必要時下降並求援。"}, {"id": "vit4", "t": "vit", "tr": ["altitude"], "s": "{v} 的高山症惡化，開始走路搖晃、說話混亂。", "q": "這時最重要的處置是？", "a": ["立即停止上升，盡快下降並求援", "吃止痛藥後繼續爬", "多喝水就可以繼續往上"], "w": "高山症出現走路不穩、意識混亂是危險徵兆，最有效的處置是下降。"}, {"id": "vit5", "t": "vit", "tr": ["dehydration"], "s": "{v} 口乾、頭暈，你伸手摸他的手腕。", "q": "成人安靜時，脈搏的正常範圍大約是？", "a": ["每分鐘 60–100 次", "每分鐘 20–40 次", "每分鐘 140–180 次"], "w": "成人靜止時脈搏約 60–100 次/分；脫水時脈搏常會偏快，並要一起觀察皮膚、意識等。"}, {"id": "vit6", "t": "vit", "tr": ["dehydration", "hypothermia", "altitude"], "s": "你替 {v} 數呼吸，數了一分鐘。", "q": "成人安靜時，正常呼吸速率大約是？", "a": ["每分鐘 12–20 次", "每分鐘 4–6 次", "每分鐘 35–45 次"], "w": "成人靜止呼吸約 12–20 次/分。過快或過慢都要提高警覺。"}, {"id": "vit7", "t": "vit", "tr": ["rock", "fallen", "injury"], "s": "{v} 被東西撞到頭，你用手電筒檢查他的眼睛。", "q": "正常的瞳孔應該是什麼樣子？", "a": ["兩側等大、呈圓形，遇光會縮小", "一大一小", "遇光完全沒有變化"], "w": "瞳孔大小不等、對光沒反應，可能和腦部受傷或缺氧有關，要立刻求援。"}, {"id": "vit8", "t": "vit", "tr": ["injury", "fallen", "dehydration"], "s": "{v} 流了很多血，臉色蒼白、冒冷汗，血壓計顯示收縮壓明顯低於 90 mmHg。", "q": "這可能代表什麼？該怎麼做？", "a": ["可能是休克，要止血、保暖、平躺並立即求援", "血壓太高，讓他多走動", "正常現象，繼續趕路"], "w": "血壓偏低加上冷汗、蒼白，是休克的警訊。控制出血、保暖與盡快送醫是重點。"}, {"id": "bls1", "t": "bls", "tr": ["night"], "s": "洪水退去後，岸邊救起一個人：沒有反應，也沒有正常呼吸。", "q": "成人 CPR 的按壓重點是？", "a": ["用力快按：深度約 5–6 公分、每分鐘 100–120 次，並讓胸廓完全回彈", "輕輕按，每分鐘約 60 次", "每次按壓後都把手壓在胸口上不放"], "w": "高品質 CPR：夠深、夠快、讓胸廓回彈，並盡量減少中斷。"}, {"id": "bls2", "t": "bls", "tr": ["night"], "s": "你和另一個人一起救他，換你吹氣。", "q": "單人對成人做 CPR，按壓和吹氣的比例通常是？", "a": ["30 次按壓：2 次吹氣", "15 次按壓：1 次吹氣", "5 次按壓：5 次吹氣"], "w": "單人成人 CPR 常用 30:2。"}, {"id": "bls3", "t": "bls", "tr": ["night"], "s": "有人從山屋拿來了 AED。", "q": "AED 的使用，下列哪個正確？", "a": ["開機後依語音指示貼上電擊貼片；分析與電擊時所有人離開傷者，電擊後立刻繼續 CPR", "先停止 CPR 觀察十分鐘再決定要不要用", "電擊後先等五分鐘再按壓"], "w": "AED 會用語音一步步指示。電擊後要立刻繼續 CPR，不要耽誤。"}, {"id": "bls4", "t": "bls", "tr": ["night"], "s": "有個嬰兒在洪水中被救出，沒有反應也沒有呼吸。", "q": "嬰兒 CPR 的按壓，下列何者較適當？", "a": ["按壓深度約胸廓前後徑的三分之一（約 4 公分），用兩根手指或雙拇指環抱法", "和成人一樣用整個手掌用力壓", "只吹氣，不做胸部按壓"], "w": "嬰幼兒胸廓小，力道與手法都不同。實際操作請以正式 CPR 課程的教法為準。"}, {"id": "bls5", "t": "bls", "tr": ["fallen", "mud", "rock", "storm"], "s": "營地有人吃東西時突然說不出話，雙手抓住喉嚨，但還有意識。", "q": "應該怎麼做？", "a": ["立刻用腹部推擠法（哈姆立克法）", "叫他躺下，灌一大口水", "用力拍打他的臉頰"], "w": "異物哽塞且還有意識，成人可用腹部推擠法；若失去意識，就改做 CPR。"}, {"id": "bls6", "t": "bls", "tr": ["altitude", "fallen"], "s": "{v} 昏迷，你懷疑他有頸椎傷害，需要打開呼吸道。", "q": "下列哪個方式比較適合？", "a": ["下頷推顎法，盡量不移動頸部", "把頭大幅向後仰並在頭下墊枕頭", "用手指深深探進喉嚨"], "w": "疑似頸椎受傷時，開啟呼吸道優先用下頷推顎法，減少頸部的移動。"}, {"id": "bls7", "t": "bls", "tr": ["altitude"], "s": "{v} 呼吸困難、血氧偏低，山屋裡有氧氣瓶與非再吸入式面罩。", "q": "使用非再吸入式面罩給氧，常用的流量大約是？", "a": ["每分鐘 10–15 公升", "每分鐘 1 公升", "每分鐘 40 公升"], "w": "非再吸入式面罩通常搭配高流量給氧（約 10–15 L/min）。實際以課程與現場醫療指示為準。"}, {"id": "tr1", "t": "trauma", "tr": ["injury", "fallen"], "s": "{v} 的小腿被斷枝劃開，血一直流。", "q": "大量出血時，第一個處置是？", "a": ["用乾淨的敷料直接壓住傷口加壓止血", "先用水沖洗再慢慢消毒", "先塗藥膏再說"], "w": "直接加壓是最基本也最有效的止血法。"}, {"id": "tr2", "t": "trauma", "tr": ["injury", "fallen"], "s": "你壓住傷口，敷料已經被血浸透了。", "q": "接下來該怎麼做？", "a": ["不要拿掉，在上面再加敷料並繼續加壓", "撕掉換新的，看看還有沒有流", "放鬆壓力讓血流出來"], "w": "拿掉浸血的敷料可能把血塊一起帶走，造成再次出血。"}, {"id": "tr3", "t": "trauma", "tr": ["injury", "fallen"], "s": "直接加壓仍止不住手臂的大出血。", "q": "如果要使用止血帶，下列哪個正確？", "a": ["綁在傷口近心端，綁到止住血為止，記錄時間，不要自行放鬆", "綁在傷口遠心端，盡量綁鬆一點", "每五分鐘鬆開看看還有沒有流"], "w": "止血帶是直接加壓無效、四肢大出血時的選項。要記錄綁上的時間並交給救護人員。"}, {"id": "tr4", "t": "trauma", "tr": ["mud", "injury"], "s": "{v} 在泥地滑倒，小腿明顯變形、疼痛劇烈，疑似骨折。", "q": "固定骨折時，下列哪個正確？", "a": ["固定骨折處上、下兩個關節，不要試圖把骨頭推回原位", "用力拉直骨頭再固定", "只固定骨折處那一點"], "w": "固定的目的是減少移動與疼痛，不是復位。"}, {"id": "tr5", "t": "trauma", "tr": ["mud", "injury"], "s": "夾板固定好了。", "q": "固定後還要檢查什麼？", "a": ["遠端的血液循環、感覺與活動，並定時再確認", "只要看包得漂不漂亮", "固定好就不需要再檢查"], "w": "固定太緊會影響循環。要檢查手指或腳趾的顏色、溫度、感覺與活動，並定時再看。"}, {"id": "tr6", "t": "trauma", "tr": ["rock", "fallen"], "s": "落石擦過，{v} 從坡上滑落，頸部疼痛。", "q": "懷疑頸椎受傷時，第一步是？", "a": ["用雙手穩住頭頸部，保持在中立位，避免轉動或彎曲", "讓他站起來走走看有沒有事", "把頭轉向一側讓他舒服"], "w": "頸椎保護的重點是減少頸部的任何移動，之後再由專業人員用頸圈與脊椎板處置。"}, {"id": "tr7", "t": "trauma", "tr": ["rock", "fallen", "storm"], "s": "{v} 受傷倒地，但頭頂的山壁還在掉小石頭。", "q": "什麼情況下可以在完整評估前就先移動傷者？", "a": ["現場有立即危險而無法就地處置時，沿身體長軸拖拉到安全處", "傷者說想換個地方坐", "為了方便拍照記錄"], "w": "原則是盡量不移動；只有現場有立即危險時才做緊急移動，並盡量沿身體長軸拖拉。"}, {"id": "tr8", "t": "trauma", "tr": ["injury", "mud", "fallen"], "s": "你要替 {v} 的手腕傷口包紮。", "q": "包紮時，下列哪個原則正確？", "a": ["包到能固定敷料並加壓，但要露出手指末梢，方便檢查循環", "越緊越好，連指尖都包起來", "用棉花直接貼在傷口上"], "w": "包太緊會阻斷血流，棉花纖維也會沾黏傷口。"}, {"id": "as1", "t": "assess", "tr": ["rock", "fallen", "storm", "injury"], "s": "你看到 {v} 倒在步道旁，周圍還有落石和濕滑的邊坡。", "q": "靠近傷患前，第一件事是？", "a": ["確認現場安全並做好個人防護，確定自己不會成為下一個傷患", "立刻衝過去把他搬到平地", "先拍照回報"], "w": "現場安全永遠第一：救護者受傷，只會多一個傷患。"}, {"id": "as2", "t": "assess", "tr": ["injury", "hypothermia"], "s": "你要對 {v} 做初級評估。", "q": "下列哪個順序是對的（簡化版）？", "a": ["意識 → 呼吸道 → 呼吸 → 循環與大出血", "先量體溫 → 再看有沒有出血", "先問病史 → 再看有沒有呼吸"], "w": "初級評估先找出「立即危及生命」的問題，再處理其他。"}, {"id": "as3", "t": "assess", "tr": ["injury", "altitude", "hypothermia"], "s": "你叫 {v} 的名字，他睜開眼睛、回答你的問題。", "q": "用 AVPU 判斷，這屬於哪一級？", "a": ["A：清醒（Alert）", "P：只對疼痛有反應", "U：完全無反應"], "w": "AVPU：A 清醒、V 對聲音有反應、P 對疼痛有反應、U 無反應。"}, {"id": "as4", "t": "assess", "tr": ["hypothermia", "altitude", "dehydration"], "s": "{v} 狀況穩定了一些，你要詢問病史。", "q": "SAMPLE 病史詢問中，「A」是問什麼？", "a": ["過敏史（Allergies）", "年齡（Age）", "活動（Activity）"], "w": "SAMPLE：症狀、過敏、用藥、過去病史、最後進食、發生經過。"}, {"id": "mc1", "t": "mass", "tr": ["mass"], "s": "同一個夜晚營地有三個人出狀況：一位能自己走、一位大量出血又昏沉、一位只有擦傷。", "q": "依檢傷分類，優先處置（紅色）的是誰？", "a": ["大量出血又昏沉的人", "能自己走的人", "只有擦傷的人"], "w": "檢傷分類把最危急、處置後有機會活下來的人排在前面。"}, {"id": "mc2", "t": "mass", "tr": ["mass"], "s": "多人受傷，你只有兩個人手，要快速篩出誰最急。", "q": "START 檢傷分類通常第一步是？", "a": ["請能自己行走的人移到安全集合區（先歸為輕傷）", "先把所有昏迷的人搬走", "先替每個人量血壓"], "w": "先請能走的人離開，讓現場變單純，再去看不能走的人。"}, {"id": "mc3", "t": "mass", "tr": ["mass"], "s": "你拿到四色檢傷牌。", "q": "下列哪組顏色對應正確？", "a": ["紅＝立即處置、黃＝可稍後、綠＝輕傷、黑＝死亡或無法救治", "紅＝輕傷、綠＝立即處置", "黃＝死亡、黑＝輕傷"], "w": "台灣常用紅、黃、綠、黑四色檢傷分類，用來決定處置與後送順序。"}, {"id": "mc4", "t": "mass", "tr": ["mass"], "s": "傷患很多，你想把眼前這一位完全處理好。", "q": "大量傷病患現場，下列哪個原則較恰當？", "a": ["每位只做簡短評估與救命處置（如大出血、呼吸道），不在單一傷患上停留太久", "先把一位處理到完全穩定再看下一位", "等所有救護車到齊再開始"], "w": "大量傷病患的目標是「讓最多人得到最需要的處置」，而不是把一個人做到完美。"}];
+const TRAP_TRIG = { '落石': 'rock', '泥濘': 'mud', '濃霧': 'fog', '倒木': 'fallen' };
+const hasAidCard = p => p.hand.some(c => c.tags && c.tags.indexOf('aid') >= 0);
+
+/* 觸發一個急救情境。回傳 true 代表真的出題了。 */
+async function maybeEmt(G, ctx, trig, victim, slot) {
+  if (!G.emt || G.emtCount >= EMT_MAX_GAME) return false;
+  if (G.emtSlot[slot] === G.day) return false;
+  const pool = EMT_BANK.filter(q => q.tr.indexOf(trig) >= 0);
+  if (!pool.length) return false;
+  const fresh = pool.filter(q => G.emtUsed.indexOf(q.id) < 0);
+  const list = fresh.length ? fresh : pool;
+  const q = list[Math.floor(G.rng() * list.length)];
+  // 答題的人：優先找「不是受傷者」、答對次數最少的存活玩家；沒有別人就自救
+  const cand = alive(G).filter(p => !victim || p.id !== victim.id);
+  const r = cand.length ? cand.slice().sort((a, b) => a.emt - b.emt || ((a.id - G.start + G.n) % G.n) - ((b.id - G.start + G.n) % G.n))[0] : victim;
+  if (!r) return false;
+  G.emtSlot[slot] = G.day; G.emtCount++; G.emtUsed.push(q.id);
+  const opts = [{ t: q.a[0], ok: true }, { t: q.a[1], ok: false }, { t: q.a[2], ok: false }];
+  const aid = hasAidCard(r);
+  if (aid) opts.splice(1 + Math.floor(G.rng() * 2), 1);      // 有急救包：先排除一個錯誤選項
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(G.rng() * (i + 1)); const t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+  const scene = q.s.replace(/\{v\}/g, victim ? victim.role.name : '傷者');
+  const pick = await ctx.ask({ type: 'emt', pid: r.id, victim: victim ? victim.id : null, topic: EMT_TOPIC[q.t], scene: scene, q: q.q, options: opts.map(o => o.t), aid: aid, qid: q.id });
+  const ok = pick != null && opts[pick] && opts[pick].ok;
+  let gain = 0;
+  if (ok && r.emt < EMT_CAP) { r.emt++; gain = 1; }
+  else if (ok) gain = 0;
+  log(G, '急救情境（' + EMT_TOPIC[q.t] + '）：' + r.role.name + (ok ? ' 答對了' + (gain ? '，急救分 +1。' : '（急救分已達上限）。') : ' 沒答對，但學到了正確做法。'), ok ? 'good' : 'info');
+  await ctx.show({ type: 'emtResult', pid: r.id, topic: EMT_TOPIC[q.t], scene: scene, q: q.q, correct: q.a[0], picked: pick != null && opts[pick] ? opts[pick].t : null, ok: ok, gain: gain, why: q.w, total: r.emt });
+  return true;
+}
+
 function newGame(opts) {
   const seats = opts.seats;
   const rng = mulberry32(opts.seed != null ? opts.seed : (Math.random() * 4294967296) >>> 0);
@@ -543,7 +584,7 @@ function newGame(opts) {
   const roles = shuffle(ROLES.slice(), rng);
   const n = seats.length;
   const players = seats.map((s, i) => ({
-    id: i, role: roles[i], bot: !!s.bot, hand: [], layer: 0, goodwill: 0,
+    id: i, role: roles[i], bot: !!s.bot, hand: [], layer: 0, goodwill: 0, emt: 0,
     out: false, outWhy: '', bed: false, hero: false, builtToday: false, helpToday: 0, stormOk: null
   }));
   const beds = n === 2 ? 2 : n - 1;
@@ -553,6 +594,7 @@ function newGame(opts) {
     beds, bedsTotal: beds, bedsLost: 0,
     supply: decks.supply, supplyDiscard: [], explore: decks.explore, exploreDiscard: [],
     hazards: decks.hazards, today: null, preview: null,
+    emt: opts.emt !== false, emtCount: 0, emtUsed: [], emtSlot: { search: 0, dusk: 0, night: 0 },
     log: [], turn: null, over: false, result: null, actions: 0, penalty: opts.easy ? 1 : 2,
     supplyDraw: Object.assign({}, DECK_CFG, opts.cfg || {}).draw, supplyKeep: Object.assign({}, DECK_CFG, opts.cfg || {}).keep
   };
@@ -755,6 +797,8 @@ async function doSearch(G, ctx, p, max) {
   else if (gained.length) log(G, p.role.name + ' 搜索，帶回 ' + names(gained) + '。', 'good');
   else log(G, p.role.name + ' 搜索，只翻到陷阱，空手而回。', 'info');
   await ctx.show({ type: 'searchResult', pid: p.id, flipped: flipped, failed: failed, gained: gained });
+  const tp = flipped.find(c => c.kind === 'trap');
+  if (tp && TRAP_TRIG[tp.name]) await maybeEmt(G, ctx, TRAP_TRIG[tp.name], p, 'search');
 }
 
 /* ---------- 一天 ---------- */
@@ -864,6 +908,12 @@ async function resolveHazard(G, ctx, lines) {
 async function dusk(G, ctx) {
   G.phase = 'dusk';
   const lines = [];
+  {
+    const hz = G.today.type, aff = alive(G).filter(p => affected(p, hz));
+    const grave = ['injury', 'hypothermia', 'altitude'].indexOf(hz) >= 0;
+    const trig = grave && aff.length >= 2 ? 'mass' : hz;
+    if (aff.length && (grave || G.rng() < 0.6)) await maybeEmt(G, ctx, trig, trig === 'mass' ? null : aff[0], 'dusk');
+  }
   await resolveHazard(G, ctx, lines);
   if (G.npc) {
     const adv = (G.day >= 3 ? 1 : 0) + G.npc.boost;
@@ -891,6 +941,7 @@ async function dusk(G, ctx) {
 async function stormNight(G, ctx) {
   G.phase = 'storm';
   const lines = [];
+  if (G.rng() < 0.7) await maybeEmt(G, ctx, 'night', null, 'night');
   for (const p of seatOrder(G)) {
     if (p.out) continue;
     if (p.bed) { p.stormOk = true; lines.push({ pid: p.id, kind: 'good', text: p.role.name + ' 睡在山屋的床位上，平安度過暴風夜。' }); continue; }
@@ -918,7 +969,8 @@ function score(G) {
     const bed = survived && p.bed ? 5 : 0;
     const hero = survived && !p.bed && p.hero ? 8 : 0;
     const gw = survived ? Math.min(6, p.goodwill) : 0;
-    return { pid: p.id, survived: survived, bed: bed, hero: hero, goodwill: gw, total: survived ? bed + hero + gw : 0, rawGoodwill: p.goodwill,
+    const em = survived ? Math.min(EMT_CAP, p.emt) : 0;
+    return { pid: p.id, survived: survived, bed: bed, hero: hero, goodwill: gw, emt: em, total: survived ? bed + hero + gw + em : 0, rawGoodwill: p.goodwill,
       epilogue: EPILOGUE[p.role.id][!survived ? 'out' : (p.bed ? 'bed' : (p.hero ? 'hero' : 'bed'))] };
   });
   const surv = rows.filter(r => r.survived);
@@ -1041,6 +1093,11 @@ function botAnswer(G, req) {
       const sc = req.cards.map(c => ({ c: c, v: cardValue(G, p, c) })).sort((a, b) => b.v - a.v);
       return sc.slice(0, req.keep).map(x => x.c.id);
     }
+    case 'emt': {
+      const idx = req.options.indexOf(EMT_BANK.find(q => q.id === req.qid).a[0]);
+      const wrong = req.options.map((_, i) => i).filter(i => i !== idx);
+      return rng() < (req.aid ? 0.8 : 0.68) ? idx : wrong[Math.floor(rng() * wrong.length)];
+    }
     case 'discard': return lowestCards(G, p, req.n).map(c => c.id);
     case 'hazardPlay': {
       if (req.hazard === 'night') return 0;
@@ -1068,6 +1125,7 @@ function botAnswer(G, req) {
 
 const Engine = {
   newGame, runGame, legalActions, botAnswer, findPayment, tagPayments, affected, needTags, score,
+  EMT_BANK, EMT_TOPIC, EMT_CAP,
   LAYERS, ROLES, HAZARDS, HAZARD_NEED, JOURNAL, MIN_SAFE, TAG_NAME, RES_NAME, ENDINGS, EPILOGUE, MAX_HAND, DAYS, PER_DAY, mulberry32
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
@@ -1119,7 +1177,7 @@ const multiLocal = () => net.mode === 'local' && humans.length >= 2;
 let G = null, runId = 0, viewer = null, humans = [], discovered = new Set();
 let fast = false, boardBuilt = false, ticker = '';
 const ui = { pick: null, title: null };
-const settings = { n: 4, bots: [false, true, true, true, true], easy: false, online: false };
+const settings = { n: 4, bots: [false, true, true, true, true], easy: false, emt: true, online: false };
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 function sleep(ms) { return new Promise(r => setTimeout(r, reduced ? ms * 0.3 : ms * (fast ? 0.3 : 1))); }
@@ -1465,6 +1523,19 @@ const PROMPTS = {
     setPrompt(el);
   }),
 
+  emt: (req, p) => new Promise(res => {
+    titleFor(p, '急救情境・' + req.topic);
+    renderDock();
+    const el = h('<div class="emtbox"><p class="emtscene">' + esc(req.scene) + '</p><p class="lead"><b>' + esc(req.q) + '</b></p>' +
+      (req.aid ? '<p class="dim">你的急救包幫你排除了一個錯誤選項。</p>' : '') + '<div class="opts"></div><p class="dim" style="margin-top:8px">答對可得 1 點急救分（最多 4 分）；答錯不會有任何損失。</p></div>');
+    req.options.forEach((t, i) => {
+      const bt = h('<button class="opt"><span><b style="display:inline;font-size:inherit;letter-spacing:0;color:var(--accent)">' + 'ABC'[i] + '</b>　' + esc(t) + '</span></button>');
+      bt.onclick = () => res(i);
+      $('.opts', el).appendChild(bt);
+    });
+    setPrompt(el);
+  }),
+
   journal3: (req, p) => new Promise(res => {
     titleFor(p, '日誌：受傷的登山客');
     ui.pick = { max: 1, ids: new Set(), only: null, onChange: upd };
@@ -1572,6 +1643,17 @@ const SHOW = {
     const t = inf.failed ? '搜索失手' : (inf.gained.length ? '搜索有收穫' : '空手而回');
     await modal({ title: t, html: '<div class="cardsrow">' + miniCards(inf.flipped) + '</div><p>' + (inf.failed ? '翻到第 2 張陷阱，翻出的牌全部丟失。' : (inf.gained.length ? '帶回 ' + esc(inf.gained.map(c => c.name).join('、')) + '。' : '只翻到陷阱，什麼也沒帶回。')) + '</p>' });
   },
+  emtResult: async inf => {
+    const p = G.players[inf.pid];
+    if (p.bot) return;
+    const mine = net.mode === 'local' || viewer == null || viewer === inf.pid || net.mode === 'host';
+    const html = '<p class="emtscene">' + esc(inf.scene) + '</p><p><b>' + esc(inf.q) + '</b></p>' +
+      '<div class="emtans ' + (inf.ok ? 'ok' : 'no') + '"><b>' + (inf.ok ? '答對了' + (inf.gain ? '・急救分 +1（目前 ' + inf.total + '）' : '・急救分已達上限') : '這題沒答對・沒有任何損失') + '</b>' +
+      (inf.picked && !inf.ok ? '<br>你選的：' + esc(inf.picked) : '') + '<br>正確做法：' + esc(inf.correct) + '</div>' +
+      '<div class="tipbox"><b>為什麼</b>' + esc(inf.why) + '</div>' +
+      '<p class="dim">本題為課堂內容的遊戲化簡化，實際操作請以正式的 EMT／CPR 課程與最新指引為準。</p>';
+    await modal({ eyebrow: '急救情境・' + inf.topic, title: seatB(p) + ' ' + p.role.name + (inf.ok ? ' 處置得當' : ' 再學一次'), html: html, buttons: [{ label: '繼續', value: true, primary: true }] });
+  },
   sunrise: async inf => {
     const def = E.HAZARDS[inf.hazard.type];
     let html = '';
@@ -1598,13 +1680,13 @@ const SHOW = {
     const r = inf.result;
     const rows = G.players.map(p => {
       const x = r.rows[p.id], win = r.winners.indexOf(p.id) >= 0;
-      return '<tr><td>' + seatB(p) + ' ' + p.role.name + (win ? ' ' + ic('star', '') : '') + '</td><td>' + (x.survived ? (p.bed ? '床位' : (p.hero ? '英雄' : '生還')) : '出局') + '</td><td class="num">' + x.bed + '</td><td class="num">' + x.hero + '</td><td class="num">' + x.goodwill + '</td><td class="num"><b>' + x.total + '</b></td></tr>';
+      return '<tr><td>' + seatB(p) + ' ' + p.role.name + (win ? ' ' + ic('star', '') : '') + '</td><td>' + (x.survived ? (p.bed ? '床位' : (p.hero ? '英雄' : '生還')) : '出局') + '</td><td class="num">' + x.bed + '</td><td class="num">' + x.hero + '</td><td class="num">' + x.goodwill + '</td><td class="num">' + (x.emt || 0) + '</td><td class="num"><b>' + x.total + '</b></td></tr>';
     }).join('');
     const epi = G.players.map(p => '<p class="epi"><b>' + p.role.name + '</b>　' + esc(r.rows[p.id].epilogue) + '</p>').join('');
     const winTxt = r.winners.length ? '勝者：' + r.winners.map(i => G.players[i].role.name).join('、') + '（' + r.rows[r.winners[0]].total + ' 分）' : '沒有人生還';
     const html = '<div class="story-box"><b>結局「' + r.ending.title + '」</b><br>' + esc(r.ending.text) + '</div>' +
       '<p><b>' + winTxt + '</b>　平均善意 ' + r.avg.toFixed(1) + '</p>' +
-      '<div class="scroll-x"><table class="res"><thead><tr><th>角色</th><th>結果</th><th class="num">床位</th><th class="num">英雄</th><th class="num">善意</th><th class="num">總分</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="scroll-x"><table class="res"><thead><tr><th>角色</th><th>結果</th><th class="num">床位</th><th class="num">英雄</th><th class="num">善意</th><th class="num">急救</th><th class="num">總分</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       epi + '<div class="tipbox"><b>帶走這六件事</b>' + TIPS_ALL.map(t => '<div><b style="display:inline;font-size:inherit;letter-spacing:0;color:inherit">' + t[0] + '：</b>' + esc(t[1]) + '</div>').join('') + '</div>';
     const btns = net.mode === 'local' ? [{ label: '回設定', value: 'setup' }, { label: '再玩一次', value: 'again', primary: true }]
       : (net.mode === 'host' ? [{ label: '回房間大廳', value: 'lobby', primary: true }] : [{ label: '關閉', value: 'close', primary: true }]);
@@ -1618,7 +1700,7 @@ const SHOW = {
 /* ---------- 規則／圖鑑 ---------- */
 function rulesHTML() {
   return '<div class="rules">' +
-    '<h3>目標</h3><p>洪水每天漲高。你要在 8 天內一層一層搭路線、爬到第 5 層的稜線山屋，搶一張床位；床位永遠比人少 1 張。得分 = 床位 5 + 善意（最多 6）；把床位讓給別人成為「英雄」則得 8 分（取代床位分）。出局者 0 分。</p>' +
+    '<h3>目標</h3><p>洪水每天漲高。你要在 8 天內一層一層搭路線、爬到第 5 層的稜線山屋，搶一張床位；床位永遠比人少 1 張。得分 = 床位 5 + 善意（最多 6）+ 急救分（最多 4）；把床位讓給別人成為「英雄」則得 8 分（取代床位分）。出局者 0 分。</p>' +
     '<h3>一天的流程</h3><ul><li><b>日出</b>：翻出今日危險；第 1、3、5、7 天有日誌事件。</li><li><b>行動</b>：共 3 輪，每輪每人做一個行動。</li><li><b>黃昏</b>：先處理危險（打對策牌化解，否則受罰）→ 路人移動 → 洪水檢查（低於水位線的人出局）→ 手牌上限 6 張。</li></ul>' +
     '<h3>行動</h3><ul><li><b>補給</b>：抽 5 張補給牌，留 3 張。補給牌堆裡有資源牌，也有一部分對策牌（求生毯、雨衣、地圖、急救包）。</li><li><b>搜索</b>：逐張翻探索牌，可隨時收手；第 2 張陷阱出現，翻出的牌全丟。</li><li><b>搭路線</b>：用手牌上的圖示湊齊該層需求（自動選最省的組合）。完成第 5 層會領一個床位。</li><li><b>幫助</b>：交 1 張牌給別人，善意 +1；每天最多 2 次。</li><li><b>讓位</b>：有床位的人把床位讓給第 5 層還沒床的人，成為英雄。</li></ul>' +
     '<h3>各層需求</h3><table><tr><th>層</th><th>地帶</th><th>需求</th></tr>' + E.LAYERS.map((L, i) => '<tr><td>' + (i + 1) + '</td><td>' + L.zone + '<br><span class="dim">' + L.alt + '</span></td><td>' + needChips(L.need) + '</td></tr>').join('') + '</table>' +
@@ -1666,6 +1748,8 @@ function renderSetup() {
   const hs = settings.bots.slice(0, settings.n).filter(b => !b).length;
   $('#seatHint').textContent = (hs === 0 ? '全部是電腦：觀戰模式，看電腦怎麼爬山。' : hs === 1 ? '一位真人 + 電腦：你的手牌隨時看得到。' : hs + ' 位真人同一台裝置輪流：換人時會先蓋住手牌。') + '　床位 ' + (settings.n === 2 ? '2 個，並加入「路人」。' : (settings.n - 1) + ' 個（比人少 1 個）。');
   seg($('#modeSeg'), [{ v: false, l: '標準' }, { v: true, l: '輕鬆' }], settings.easy, v => { settings.easy = v; renderSetup(); });
+  seg($('#emtSeg'), [{ v: true, l: '開' }, { v: false, l: '關' }], settings.emt, v => { settings.emt = v; renderSetup(); });
+  $('#emtHint').textContent = settings.emt ? '遇到受傷、失溫、高山症或陷阱時，隊友會遇到一題 EMT 課程的情境題，答對加「急救分」（每人最多 4 分），答錯沒有損失。一局約 5–6 題。' : '關閉後，遊戲就沒有急救情境題，得分只看床位、英雄與善意。';
   $('#modeHint').textContent = settings.easy ? '輕鬆：沒化解「迷路、脫水、受傷、暴風雨」時只棄 1 張牌。' : '標準：沒化解時棄 2 張牌。電腦玩家的存活率約 3–6 成，是會有人被洪水追上的難度。2 人局偏難，建議選輕鬆。';
 }
 
@@ -1676,7 +1760,7 @@ async function startGame() {
   const host = net.mode === 'host';
   const cfg = host ? net.seats.slice(0, settings.n).map(s => ({ bot: s.kind === 'bot', remote: s.kind === 'remote', nick: s.nick, conn: s.conn }))
                    : settings.bots.slice(0, settings.n).map(b => ({ bot: b }));
-  G = E.newGame({ seats: cfg.map(c => ({ bot: c.bot })), easy: settings.easy });
+  G = E.newGame({ seats: cfg.map(c => ({ bot: c.bot })), easy: settings.easy, emt: settings.emt });
   if (host) { net.seatConn = {}; G.players.forEach((p, i) => { p.nick = cfg[i].nick || ''; p.remote = !!cfg[i].remote; if (p.remote) net.seatConn[i] = cfg[i].conn; }); net.inGame = true; net.pending = {}; net.me = 0; }
   humans = G.players.filter(p => !p.bot);
   viewer = host ? 0 : (humans.length === 1 ? humans[0].id : null);
@@ -1734,7 +1818,7 @@ function hostOpen() {
 }
 function lobbySeatsPublic() { return net.seats.slice(0, settings.n).map(s => ({ kind: s.kind, nick: s.nick || '' })); }
 function sendLobbyAll() {
-  net.seats.slice(0, settings.n).forEach((s, i) => { if (s.kind === 'remote') sendTo(s.conn, { t: 'lobby', code: net.code, n: settings.n, easy: settings.easy, seats: lobbySeatsPublic(), you: i }); });
+  net.seats.slice(0, settings.n).forEach((s, i) => { if (s.kind === 'remote') sendTo(s.conn, { t: 'lobby', code: net.code, n: settings.n, easy: settings.easy, emt: settings.emt, seats: lobbySeatsPublic(), you: i }); });
 }
 function onHostMsg(conn, m) {
   if (!m || typeof m !== 'object') return;
@@ -1910,7 +1994,7 @@ function renderLobby() {
       '<div class="panel"><div class="hint">請其他玩家輸入這組代碼，或打開下面的連結：</div><div class="code mono" id="roomCode">' + esc(net.code.toUpperCase()) + '</div>' +
       '<div class="startbar"><button class="btn sm" id="cpLink">複製連結</button><span class="hint" id="cpMsg"></span></div><div class="hint" style="word-break:break-all;margin-top:4px">' + esc(link) + '</div></div>' +
       '<div class="panel" style="margin-top:12px"><div class="row"><b>人數</b><div class="seg" id="lbCnt"></div></div><div id="lbSeats" style="margin-top:6px">' + rows + '</div>' +
-      '<div class="row" style="margin-top:10px"><b>難度</b><div class="seg" id="lbMode"></div></div></div>' +
+      '<div class="row" style="margin-top:10px"><b>難度</b><div class="seg" id="lbMode"></div></div><div class="row" style="margin-top:10px"><b>急救情境</b><div class="seg" id="lbEmt"></div></div></div>' +
       '<div class="startbar" style="margin-top:12px"><button class="btn primary" id="lbStart"' + (open ? ' disabled' : '') + '>開始遊戲</button><button class="btn" id="lbLeave">關閉房間</button>' +
       '<span class="hint">' + (open ? '還有 ' + open + ' 個座位在等人——可以改成電腦。' : '座位都滿了，可以開始。') + '</span></div>';
     seg($('#lbCnt'), [2, 3, 4, 5].map(n => ({ v: n, l: n + ' 人' })), settings.n, v => {
@@ -1919,6 +2003,7 @@ function renderLobby() {
       renderLobby(); sendLobbyAll();
     });
     seg($('#lbMode'), [{ v: false, l: '標準' }, { v: true, l: '輕鬆' }], settings.easy, v => { settings.easy = v; renderLobby(); sendLobbyAll(); });
+    seg($('#lbEmt'), [{ v: true, l: '開' }, { v: false, l: '關' }], settings.emt, v => { settings.emt = v; renderLobby(); sendLobbyAll(); });
     el.querySelectorAll('[data-seg]').forEach(sp => { const i = +sp.dataset.seg; seg(sp, [{ v: 'open', l: '等玩家' }, { v: 'bot', l: '電腦' }], net.seats[i].kind, v => { net.seats[i] = { kind: v }; renderLobby(); sendLobbyAll(); }); });
     el.querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { const i = +b.dataset.kick, s = net.seats[i]; sendTo(s.conn, { t: 'kicked', why: '房主請你離開房間。' }); s.conn.seat = null; net.seats[i] = { kind: 'open' }; renderLobby(); });
     $('#cpLink').onclick = () => { const t = link; const done = ok => { $('#cpMsg').textContent = ok ? '已複製' : '請手動選取連結複製'; }; try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (e) { done(false); } };
@@ -1927,7 +2012,7 @@ function renderLobby() {
   } else if (st === 'client') {
     const d = net.lobbyData;
     const rows = d.seats.map((s, i) => '<div class="row seatrow"><span>' + seatI(i) + '　座位 ' + (i + 1) + '</span><span class="chip"' + (i === d.you ? ' style="background:var(--accent-soft)"' : '') + '>' + (s.kind === 'host' ? esc(s.nick) + '（房主）' : s.kind === 'remote' ? esc(s.nick) + (i === d.you ? '（你）' : '') : s.kind === 'bot' ? '電腦' : '等待加入…') + '</span></div>').join('');
-    el.innerHTML = '<h2>已加入房間 ' + esc(d.code.toUpperCase()) + '</h2>' + err + '<div class="panel">' + rows + '<p class="hint" style="margin-top:8px">難度：' + (d.easy ? '輕鬆' : '標準') + '。等房主按「開始遊戲」。</p></div><div class="startbar" style="margin-top:12px"><button class="btn" id="lbLeave">離開房間</button></div>';
+    el.innerHTML = '<h2>已加入房間 ' + esc(d.code.toUpperCase()) + '</h2>' + err + '<div class="panel">' + rows + '<p class="hint" style="margin-top:8px">難度：' + (d.easy ? '輕鬆' : '標準') + '，急救情境：' + (d.emt === false ? '關' : '開') + '。等房主按「開始遊戲」。</p></div><div class="startbar" style="margin-top:12px"><button class="btn" id="lbLeave">離開房間</button></div>';
     $('#lbLeave').onclick = leaveNet;
   }
 }
