@@ -1705,6 +1705,7 @@ function rulesHTML() {
     '<h3>目標</h3><p>洪水每天漲高。你要在 8 天內一層一層搭路線、爬到第 5 層的稜線山屋，搶一張床位；床位永遠比人少 1 張。得分 = 床位 5 + 善意（最多 6）+ 急救分（最多 4）；把床位讓給別人成為「英雄」則得 8 分（取代床位分）。出局者 0 分。</p>' +
     '<h3>一天的流程</h3><ul><li><b>日出</b>：翻出今日危險；第 1、3、5、7 天有日誌事件。</li><li><b>行動</b>：共 3 輪，每輪每人做一個行動。</li><li><b>黃昏</b>：先處理危險（打對策牌化解，否則受罰）→ 路人移動 → 洪水檢查（低於水位線的人出局）→ 手牌上限 6 張。</li></ul>' +
     '<h3>行動</h3><ul><li><b>補給</b>：抽 5 張補給牌，留 3 張。補給牌堆裡有資源牌，也有一部分對策牌（求生毯、雨衣、地圖、急救包）。</li><li><b>搜索</b>：逐張翻探索牌，可隨時收手；第 2 張陷阱出現，翻出的牌全丟。</li><li><b>搭路線</b>：用手牌上的圖示湊齊該層需求（自動選最省的組合）。完成第 5 層會領一個床位。</li><li><b>幫助</b>：交 1 張牌給別人，善意 +1；每天最多 2 次。</li><li><b>讓位</b>：有床位的人把床位讓給第 5 層還沒床的人，成為英雄。</li></ul>' +
+    '<h3>五位隊員與專長</h3><div class="rolegrid">' + E.ROLES.map(r => '<div><span></span><span><b>' + r.name + '</b>　' + r.title + '</span><span class="why">' + esc(r.why) + '</span><span class="pw">專長：' + esc(r.power) + '</span></div>').join('') + '</div><p class="dim">每局隨機抽到其中 2–5 位，各自的專長只對自己有效。</p>' +
     '<h3>各層需求</h3><table><tr><th>層</th><th>地帶</th><th>需求</th></tr>' + E.LAYERS.map((L, i) => '<tr><td>' + (i + 1) + '</td><td>' + L.zone + '<br><span class="dim">' + L.alt + '</span></td><td>' + needChips(L.need) + '</td></tr>').join('') + '</table>' +
     '<h3>六種危險</h3><table><tr><th>危險</th><th>誰受影響</th><th>怎麼化解</th></tr>' + Object.keys(E.HAZARDS).map(k => '<tr><td><b>' + E.HAZARDS[k].name + '</b></td><td>' + E.HAZARDS[k].who + '</td><td>' + counterText(k) + '</td></tr>').join('') + '</table>' +
     '<h3>洪水線</h3><p>第 1–8 天晚上的水位：' + E.MIN_SAFE.join('、') + '。層數低於水位的人被淹沒。第 8 天結束後是暴風夜：沒有床位的人必須打出〔保暖〕＋〔避風雨〕才撐得過。</p>' +
