@@ -97,7 +97,7 @@ body:has(#game:not([hidden])){padding-block:10px 24px}
 #game > #logBox{margin-top:12px}
 #game #log{max-height:260px}
 #game header.top{flex:none;padding:0 0 6px}
-.gamegrid{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:minmax(0,1.25fr) minmax(400px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board panel"}
+.gamegrid{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(420px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board panel"}
 #topinfo{grid-area:top;min-width:0}
 #game .hzstrip,#game .mtabs{display:none}
 #boardBox{grid-area:board;min-width:0;min-height:0}
@@ -164,7 +164,7 @@ body:has(#game:not([hidden])){padding-block:10px 24px}
 .tagc{display:inline-flex;align-items:center;gap:3px;border-radius:4px;padding:0 7px;font-size:13px;font-weight:700;color:#fff;margin-right:4px}
 .t-lamp{background:var(--lamp)}.t-rope{background:var(--rope)}.t-water{background:var(--water)}.t-warmth{background:var(--warm)}.t-food{background:var(--food)}.t-shelter{background:var(--shelter)}.t-nav{background:var(--nav)}.t-aid{background:var(--aid)}.t-trap{background:var(--trap)}
 :root:not([data-theme="light"]) .tagc{--tc:#08141a}
-.tagc{color:var(--tagfg,#fff)}
+.tagc,.act .tagc{color:var(--tagfg,#fff)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tagc{color:#0c1618}}
 :root[data-theme="dark"] .tagc{color:#0c1618}
 .flood{margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:14px;display:flex;gap:8px;align-items:center}
@@ -222,6 +222,15 @@ button.pcard.has-art{padding:0 4px 5px}
 #pbody #dock .hand .pcard .k{font-size:11px}
 #pbody #dock .hand .pcard.has-art .g{font-size:12px;top:5px;left:5px;padding:2px 3px}
 #pbody #dockTitle{font-size:15px;margin-bottom:6px}
+@media (min-width:861px){
+  #game[data-ptab="act"] #dock{display:flex;flex-direction:column;min-height:100%}
+  #pbody #dock .hand{gap:10px;justify-content:center}
+  #pbody #dock .hand .pcard{width:clamp(90px,calc((100% - 40px)/5),140px)}
+  #pbody #dock .hand:has(.pcard:nth-child(6)) .pcard{width:clamp(80px,calc((100% - 50px)/6),140px)}
+  #pbody #dock .hand .pcard .n{font-size:15px}
+  #pbody #dock .hand .pcard .k{font-size:12px}
+  #pbody #dock #prompt{margin-top:auto;padding-top:14px}
+}
 .emtscene{font-family:var(--serif);border-left:4px solid var(--bad);padding-left:12px;margin:2px 0 10px;line-height:1.8}
 .emtans{border-radius:8px;padding:8px 12px;margin:8px 0}
 .emtans.ok{background:color-mix(in srgb,var(--good) 14%,var(--surface));border:1px solid var(--good)}
