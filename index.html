@@ -559,7 +559,9 @@ async function maybeEmt(G, ctx, trig, victim, slot) {
   const q = list[Math.floor(G.rng() * list.length)];
   // 答題的人：優先找「不是受傷者」、答對次數最少的存活玩家；沒有別人就自救
   const cand = alive(G).filter(p => !victim || p.id !== victim.id);
-  const r = cand.length ? cand.slice().sort((a, b) => a.emt - b.emt || ((a.id - G.start + G.n) % G.n) - ((b.id - G.start + G.n) % G.n))[0] : victim;
+  const humans = cand.filter(p => !p.bot);
+  const pool2 = humans.length ? humans : cand;   // 有真人時優先讓真人答題
+  const r = pool2.length ? pool2.slice().sort((a, b) => a.emt - b.emt || ((a.id - G.start + G.n) % G.n) - ((b.id - G.start + G.n) % G.n))[0] : victim;
   if (!r) return false;
   G.emtSlot[slot] = G.day; G.emtCount++; G.emtUsed.push(q.id);
   const opts = [{ t: q.a[0], ok: true }, { t: q.a[1], ok: false }, { t: q.a[2], ok: false }];
@@ -1645,11 +1647,11 @@ const SHOW = {
   },
   emtResult: async inf => {
     const p = G.players[inf.pid];
-    if (p.bot) return;
+    if (p.bot && G.players.every(x => x.bot)) return;
     const mine = net.mode === 'local' || viewer == null || viewer === inf.pid || net.mode === 'host';
     const html = '<p class="emtscene">' + esc(inf.scene) + '</p><p><b>' + esc(inf.q) + '</b></p>' +
       '<div class="emtans ' + (inf.ok ? 'ok' : 'no') + '"><b>' + (inf.ok ? '答對了' + (inf.gain ? '・急救分 +1（目前 ' + inf.total + '）' : '・急救分已達上限') : '這題沒答對・沒有任何損失') + '</b>' +
-      (inf.picked && !inf.ok ? '<br>你選的：' + esc(inf.picked) : '') + '<br>正確做法：' + esc(inf.correct) + '</div>' +
+      (inf.picked && !inf.ok ? '<br>' + (p.bot ? '電腦' : '你') + '選的：' + esc(inf.picked) : '') + '<br>正確做法：' + esc(inf.correct) + '</div>' +
       '<div class="tipbox"><b>為什麼</b>' + esc(inf.why) + '</div>' +
       '<p class="dim">本題為課堂內容的遊戲化簡化，實際操作請以正式的 EMT／CPR 課程與最新指引為準。</p>';
     await modal({ eyebrow: '急救情境・' + inf.topic, title: seatB(p) + ' ' + p.role.name + (inf.ok ? ' 處置得當' : ' 再學一次'), html: html, buttons: [{ label: '繼續', value: true, primary: true }] });
