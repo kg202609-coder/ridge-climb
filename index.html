@@ -91,16 +91,16 @@ header.top h1{font-size:22px;letter-spacing:.06em}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 header.top{flex-wrap:wrap}
 .gamegrid{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
-  grid-template-areas:"top top" "board hazard" "board roster" "dock dock" "log log"}
+  grid-template-areas:"top top" "board hazard" "dock dock" "log log"}
 #topinfo{grid-area:top;min-width:0}
 #game .hzstrip,#game .mtabs{display:none}
 #side{display:contents}
 #boardBox{grid-area:board;min-width:0}
 #hazardBox{grid-area:hazard;min-width:0}
-#rosterBox{grid-area:roster;min-width:0}
+#rosterBox{display:none}
 #dock{grid-area:dock;min-width:0}
 #logBox{grid-area:log;min-width:0}
-@media (max-width:860px){.gamegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "board" "hazard" "dock" "roster" "log"}}
+@media (max-width:860px){.gamegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "board" "hazard" "dock" "log"}}
 .statbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .phase{font-family:var(--serif);font-weight:700;font-size:17px}
 .days{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 0 8px;padding:0;list-style:none}
@@ -1181,7 +1181,7 @@ function fitBoardView() {
   const wide = window.innerWidth > 860, svg = $('#board');
   let sy = 1;
   if (wide && G && !$('#game').hidden) {
-    const w = svg.clientWidth, hz = $('#hazardBox').getBoundingClientRect(), ro = $('#rosterBox').getBoundingClientRect(), bw = $('.boardwrap').getBoundingClientRect(), tk = $('#ticker').offsetHeight;
+    const w = svg.clientWidth, hz = $('#hazardBox').getBoundingClientRect(), ro = hz, bw = $('.boardwrap').getBoundingClientRect(), tk = $('#ticker').offsetHeight;
     const target = ro.bottom - bw.top - tk - 2, natural = w * 348 / WW;
     if (w > 0 && ro.bottom > hz.top && target > natural) sy = Math.min(1.7, target / natural);
   }
