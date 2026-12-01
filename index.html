@@ -90,9 +90,13 @@ header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-conte
 header.top h1{font-size:22px;letter-spacing:.06em}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 header.top{flex-wrap:wrap}
-body:has(#game:not([hidden])){padding-block:10px}
-#game{display:flex;flex-direction:column;height:calc(100dvh - 36px);min-height:560px}
-#game > header.top{flex:none;padding:0 0 6px}
+[hidden]{display:none!important}
+body:has(#game:not([hidden])){padding-block:10px 24px}
+#game:not([hidden]){display:block}
+#game .screen{display:flex;flex-direction:column;height:calc(100dvh - 36px);min-height:560px}
+#game > #logBox{margin-top:12px}
+#game #log{max-height:260px}
+#game header.top{flex:none;padding:0 0 6px}
 .gamegrid{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:minmax(0,1.25fr) minmax(400px,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "board panel"}
 #topinfo{grid-area:top;min-width:0}
 #game .hzstrip,#game .mtabs{display:none}
@@ -105,14 +109,13 @@ body:has(#game:not([hidden])){padding-block:10px}
 #ptabs button.new::after{content:"";position:absolute;top:7px;margin-left:4px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
 #pbody{flex:1;min-height:0;overflow:auto}
 #pbody > section{display:none;border:0;box-shadow:none;border-radius:0;background:none}
-#game[data-ptab="act"] #dock,#game[data-ptab="hz"] #hazardBox,#game[data-ptab="log"] #logBox{display:block}
-#pbody #log{max-height:none}
+#game[data-ptab="act"] #dock,#game[data-ptab="hz"] #hazardBox{display:block}
 @media (max-width:860px){
-  #game{height:calc(100dvh - 36px);min-height:520px}
+  #game .screen{height:calc(100dvh - 36px);min-height:520px}
   .gamegrid{gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top" "board" "panel"}
   #board{max-height:29dvh;display:block;margin:0 auto}
-  #game > header.top{flex-wrap:nowrap;gap:8px}
-  #game > header.top h1{font-size:16px;white-space:nowrap}
+  #game header.top{flex-wrap:nowrap;gap:8px}
+  #game header.top h1{font-size:16px;white-space:nowrap}
   #game .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #game .tools .btn{padding:3px 8px;font-size:12px;white-space:nowrap}
   #topinfo .statbar{margin-bottom:4px;font-size:12.5px}
@@ -396,6 +399,7 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
 
 <!-- ================= 遊戲畫面 ================= -->
 <main id="game" hidden data-tab="board" data-ptab="act">
+ <div class="screen">
   <header class="top">
     <h1>末日上稜線</h1>
     <div class="tools">
@@ -431,7 +435,6 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
       <nav id="ptabs" role="tablist" aria-label="操作分頁">
         <button type="button" role="tab" data-ptab="act" aria-selected="true">手牌與行動</button>
         <button type="button" role="tab" data-ptab="hz" aria-selected="false">今日危險</button>
-        <button type="button" role="tab" data-ptab="log" aria-selected="false">戰況紀錄</button>
       </nav>
       <div id="pbody">
         <section id="dock" aria-label="我的手牌與行動">
@@ -440,11 +443,12 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
           <div id="prompt"></div>
         </section>
         <section id="hazardBox" class="card2" aria-label="今日危險"></section>
-        <section id="logBox" class="card2" aria-label="戰況紀錄"><h2>戰況紀錄</h2><ul id="log" style="margin-top:6px"></ul></section>
         <section id="rosterBox" class="card2" aria-label="隊伍" hidden><h2>隊伍</h2><div class="roster" id="roster"></div></section>
       </div>
     </section>
   </div>
+ </div>
+ <section id="logBox" class="card2" aria-label="戰況紀錄"><h2>戰況紀錄</h2><ul id="log" style="margin-top:6px"></ul></section>
 </main>
 </div>
 
