@@ -1320,10 +1320,10 @@ function buildBoard() {
   for (let k = 1; k <= 5; k++) {
     const L = E.LAYERS[k - 1], y = bandTop(k);
     s += '<line x1="' + WX + '" x2="' + (WX + WW) + '" y1="' + y + '" y2="' + y + '" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 3"/>';
-    s += '<g class="lab"><rect x="4" y="' + (y + 3) + '" width="' + (30 + L.zone.length * 11.5) + '" height="17" rx="5"/>' +
-      '<text class="bl" x="9" y="' + (y + 15) + '">' + k + '　' + L.zone + '</text></g>';
+    s += '<g class="lab"><rect x="4" y="' + (y + 3) + '" width="' + (30 + L.zone.length * 11.5) + '" height="27" rx="5"/>' +
+      '<text class="bl" x="9" y="' + (y + 14) + '">' + k + '　' + L.zone + '</text>' +
+      '<text class="bs" x="9" y="' + (y + 25) + '">' + L.alt.replace(/ /g, '') + '</text></g>';
   }
-  s += contourSVG();
   s += '<g class="lab"><rect x="4" y="' + (bandTop(0) + 3) + '" width="70" height="16" rx="5"/><text class="bl" x="9" y="' + (bandTop(0) + 14.5) + '">山腳（洪水區）</text></g>';
   s += '<g class="lab"><rect x="150" y="-9" width="106" height="19" rx="5"/><g id="coins"></g></g>';
   s += '<text class="bs hutl" x="203" y="22">稜線山屋</text>';
