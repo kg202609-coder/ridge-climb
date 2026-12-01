@@ -1175,13 +1175,13 @@ const HATS = [
   '<path d="M7.7 10.6a4.3 4.3 0 0 1 8.6 0z" fill="#ffd23f"/><rect x="11.3" y="6" width="1.4" height="4.4" fill="#2b2118" fill-opacity=".55"/>', /* 安全帽 */
   '<ellipse cx="12" cy="9.8" rx="7.6" ry="1.7" fill="#2b2118"/><path d="M8.6 9.8a3.4 3.4 0 0 1 6.8 0z" fill="#2b2118"/>'                    /* 寬簷帽 */
 ];
-function seatI(i) {
+function seatI(i, nb) {
   const c = SEAT_COL[i];
   return '<svg class="seat av" viewBox="0 0 24 24" role="img" aria-label="座位 ' + (i + 1) + '"><circle cx="12" cy="12" r="12" fill="' + c + '"/>' +
     '<g clip-path="url(#avclip)"><rect x="15.6" y="15" width="5.6" height="9" rx="2.4" fill="#fff" fill-opacity=".5"/>' +
     '<path d="M4.6 24c0-5.2 3.2-8.4 7.4-8.4s7.4 3.2 7.4 8.4z" fill="#fff"/></g>' +
     '<circle cx="12" cy="11" r="3.8" fill="#ffeed8"/>' + HATS[i % 5] +
-    '<circle cx="19.2" cy="19.2" r="4.6" fill="#fff" stroke="' + c + '" stroke-width="1"/><text x="19.2" y="19.4" text-anchor="middle" dominant-baseline="central" font-size="6.6" font-weight="700" fill="' + c + '" font-family="monospace">' + (i + 1) + '</text></svg>';
+    (nb ? '' : '<circle cx="19.2" cy="19.2" r="4.6" fill="#fff" stroke="' + c + '" stroke-width="1"/><text x="19.2" y="19.4" text-anchor="middle" dominant-baseline="central" font-size="6.6" font-weight="700" fill="' + c + '" font-family="monospace">' + (i + 1) + '</text>') + '</svg>';
 }
 function seatB(p) { return seatI(p.id); }
 function tagc(t) { return '<span class="tagc t-' + t + '">' + ic(t) + TAGN[t] + '</span>'; }
@@ -1333,7 +1333,7 @@ function buildBoard() {
     '<g class="lab"><rect x="150" y="6" width="100" height="16" rx="5" id="wbox"/><text id="wlabel" x="200" y="17.5" text-anchor="middle" class="bl"></text></g></g>';
   /* 棋子 */
   G.players.forEach(p => {
-    s += '<g class="tok" id="tok' + p.id + '" style="transform:translate(200px,' + Y(315) + 'px)"><circle class="risk" r="19"/><circle class="ring" r="16.5"/>' + seatI(p.id).replace('<svg class="seat av"', '<svg class="seat av" x="-15" y="-15" width="30" height="30"') + '<circle class="body" r="15" fill="none"/></g>';
+    s += '<g class="tok" id="tok' + p.id + '" style="transform:translate(200px,' + Y(315) + 'px)"><circle class="risk" r="19"/><circle class="ring" r="16.5"/>' + seatI(p.id, true).replace('<svg class="seat av"', '<svg class="seat av" x="-15" y="-15" width="30" height="30"') + '<circle class="body" r="15" fill="none"/></g>';
   });
   if (G.npc) s += '<g class="tok" id="tokN" style="transform:translate(200px,' + Y(315) + 'px)"><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"/><text>路</text></g>';
   $('#board').innerHTML = s;
