@@ -1594,7 +1594,7 @@ function needHint(p) {
   }).join('');
   return '<span class="needhint">搭第 ' + (p.layer + 1) + ' 層' + chips + '</span>';
 }
-function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : '') + needHint(p) + '<span style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">你的專長：' + esc(p.role.power) + '</span>'; }
+function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ? '　<span class="dim" style="font-weight:400;font-size:14px">' + extra + '</span>' : '') + '<span style="display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px">你的專長：' + esc(p.role.power) + '</span>'; }
 
 const PROMPTS = {
   turn: (req, p) => new Promise(res => {
@@ -1603,7 +1603,7 @@ const PROMPTS = {
     function menu() {
       ui.pick = null; renderDock();
       const b = L.build, need = p.layer < 5 ? E.LAYERS[p.layer].need : null;
-      const el = h('<div>' + teamNeeds(p) + (req.afterBuild ? '<p class="lead"><b>搭好了！</b>搭建不算行動，你還可以再做一個行動。</p>' : '<p class="lead">想做什麼？每輪做一個行動；「搭建」不算行動，搭好後還能再做一個。</p>') + '<div class="acts">' +
+      const el = h('<div>' + (req.afterBuild ? '<p class="lead"><b>搭好了！</b>搭建不算行動，你還可以再做一個行動。</p>' : '<p class="lead">想做什麼？每輪做一個行動；「搭建」不算行動，搭好後還能再做一個。</p>') + '<div class="acts">' +
         '<button class="act" data-a="supply"' + (L.supply.ok ? '' : ' disabled') + '><b>補給</b><span>抽 ' + G.supplyDraw + ' 張補給牌，留下 ' + G.supplyKeep + ' 張（牌裡也有對策牌）</span></button>' +
         '<button class="act" data-a="search"' + (L.search.ok ? '' : ' disabled') + '><b>搜索</b><span>最多翻 ' + (L.search.max || 3) + ' 張探索牌；翻到第 2 張陷阱，翻出的牌全部丟失</span></button>' +
         '<button class="act" data-a="build"' + (b.ok ? '' : ' disabled') + '><b>搭第 ' + (p.layer + 1) + ' 層</b><span>' + (need ? needChips(need) : '') +
@@ -1623,14 +1623,11 @@ const PROMPTS = {
     function helpStep() {
       ui.pick = { max: 1, ids: new Set(), only: null, onChange: upd };
       renderDock();
-      const el = h('<div><p class="lead">先在上面點一張要送出的手牌，再選對象。對方需要這張牌時，會標出「需要這張！」。</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
+      const el = h('<div><p class="lead">先在上面點一張要送出的手牌，再選對象。</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
       const tg = $('.tg', el);
-      L.help.targets.forEach(t => { const bt = h('<button class="btn tgbtn" disabled data-to="' + t + '"><span>' + targetLabel(t) + '</span><span class="tgneed">' + (t === 'npc' ? '<span class="dim">任何牌都能幫他多走一層</span>' : missChips(G.players[t])) + '</span><span class="want" hidden>需要這張！</span></button>'); bt.onclick = () => { const id = [...ui.pick.ids][0]; res({ a: 'help', to: t === 'npc' ? 'npc' : +t, card: id }); }; tg.appendChild(bt); });
+      L.help.targets.forEach(t => { const bt = h('<button class="btn" disabled data-to="' + t + '">' + targetLabel(t) + '</button>'); bt.onclick = () => { const id = [...ui.pick.ids][0]; res({ a: 'help', to: t === 'npc' ? 'npc' : +t, card: id }); }; tg.appendChild(bt); });
       $('[data-x=back]', el).onclick = menu;
-      function upd() {
-        const id = [...ui.pick.ids][0], card = id != null ? p.hand.find(c => c.id === id) : null;
-        tg.querySelectorAll('button').forEach(b => { b.disabled = ui.pick.ids.size !== 1; const t = b.dataset.to; const w = card && t !== 'npc' && lacks(G.players[+t], card); b.classList.toggle('wantme', !!w); $('.want', b).hidden = !w; });
-      }
+      function upd() { tg.querySelectorAll('button').forEach(b => b.disabled = ui.pick.ids.size !== 1); }
       setPrompt(el);
     }
     function targetStep(a, targets, msg) {
