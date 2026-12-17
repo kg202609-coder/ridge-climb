@@ -478,7 +478,7 @@ table.res td.num,table.res th.num{text-align:right;font-family:var(--mono)}
 (function (root) {
 'use strict';
 
-const MAX_HAND = 6, DAYS = 8, PER_DAY = 3, SUPPLY_DRAW = 3;
+const MAX_HAND = 6, DAYS = 8, PER_DAY = 2, SUPPLY_DRAW = 3;
 const MIN_SAFE = [0, 0, 1, 1, 2, 3, 4, 5];
 const TAG_NAME = { water: '水', warmth: '保暖', food: '糧食', lamp: '頭燈', rope: '繩索', shelter: '避風雨', nav: '導航', aid: '急救' };
 const RES_NAME = { water: '水', warmth: '保暖', food: '糧食', lamp: '頭燈', rope: '繩索' };
@@ -946,11 +946,16 @@ async function sunrise(G, ctx) {
 
 async function takeTurn(G, ctx, p) {
   G.turn = { pid: p.id, round: G.round, day: G.day };
-  const legal = legalActions(G, p);
-  const act = await ctx.ask({ type: 'turn', pid: p.id, legal: legal, round: G.round, day: G.day });
-  G.actions++;
-  await perform(G, ctx, p, act);
-  await enforceHand(G, ctx, p);
+  let act, guard = 0;
+  do {   /* 搭建不算行動：搭好一層後，還可以再做一個行動 */
+    const legal = legalActions(G, p);
+    act = await ctx.ask({ type: 'turn', pid: p.id, legal: legal, round: G.round, day: G.day, afterBuild: guard > 0 });
+    G.actions++;
+    const before = p.layer;
+    await perform(G, ctx, p, act);
+    await enforceHand(G, ctx, p);
+    if (!(act.a === 'build' && p.layer > before)) break;
+  } while (++guard < 5 && !p.out);
   await ctx.tick(p.bot ? 700 : 150);
 }
 
@@ -1463,7 +1468,7 @@ const PH = { setup: '準備', sunrise: '日出', actions: '行動', dusk: '黃�
 function renderStat() {
   const day = G.day || 1;
   $('#statbar').innerHTML =
-    '<span class="phase">第 ' + Math.min(day, 8) + ' 天・' + PH[G.phase] + (G.phase === 'actions' ? '（第 ' + (G.round + 1) + '／3 輪）' : '') + '</span>' +
+    '<span class="phase">第 ' + Math.min(day, 8) + ' 天・' + PH[G.phase] + (G.phase === 'actions' ? '（第 ' + (G.round + 1) + '／' + E.PER_DAY + ' 輪）' : '') + '</span>' +
     '<span class="chip" title="還沒被拿走的床位">' + ic('bed') + ' 空床位 ' + G.beds + '</span>' +
     '<span class="chip" title="補給牌堆（含可洗回的棄牌）">補給堆 ' + (G.supply.length + G.supplyDiscard.length) + '</span>' +
     '<span class="chip" title="探索牌堆（含可洗回的棄牌）">探索堆 ' + (G.explore.length + G.exploreDiscard.length) + '</span>' +
@@ -1594,11 +1599,11 @@ function titleFor(p, extra) { ui.title = seatB(p) + ' ' + p.role.name + (extra ?
 const PROMPTS = {
   turn: (req, p) => new Promise(res => {
     const L = req.legal;
-    titleFor(p, '第 ' + req.day + ' 天・第 ' + (req.round + 1) + '／3 輪');
+    titleFor(p, '第 ' + req.day + ' 天・第 ' + (req.round + 1) + '／' + E.PER_DAY + ' 輪');
     function menu() {
       ui.pick = null; renderDock();
       const b = L.build, need = p.layer < 5 ? E.LAYERS[p.layer].need : null;
-      const el = h('<div>' + teamNeeds(p) + '<p class="lead">想做什麼？每輪只能做一個行動。</p><div class="acts">' +
+      const el = h('<div>' + teamNeeds(p) + (req.afterBuild ? '<p class="lead"><b>搭好了！</b>搭建不算行動，你還可以再做一個行動。</p>' : '<p class="lead">想做什麼？每輪做一個行動；「搭建」不算行動，搭好後還能再做一個。</p>') + '<div class="acts">' +
         '<button class="act" data-a="supply"' + (L.supply.ok ? '' : ' disabled') + '><b>補給</b><span>抽 ' + G.supplyDraw + ' 張補給牌，留下 ' + G.supplyKeep + ' 張（牌裡也有對策牌）</span></button>' +
         '<button class="act" data-a="search"' + (L.search.ok ? '' : ' disabled') + '><b>搜索</b><span>最多翻 ' + (L.search.max || 3) + ' 張探索牌；翻到第 2 張陷阱，翻出的牌全部丟失</span></button>' +
         '<button class="act" data-a="build"' + (b.ok ? '' : ' disabled') + '><b>搭第 ' + (p.layer + 1) + ' 層</b><span>' + (need ? needChips(need) : '') +
@@ -1870,7 +1875,7 @@ const SHOW = {
 function rulesHTML() {
   return '<div class="rules">' +
     '<h3>目標</h3><p>洪水每天漲高。你要在 8 天內一層一層搭路線、爬到第 5 層的稜線山屋，搶一張床位；床位永遠比人少 1 張。得分 = 床位 5 + 善意（最多 6）+ 急救分（最多 4）；把床位讓給別人成為「英雄」則得 8 分（取代床位分）。出局者 0 分。</p>' +
-    '<h3>一天的流程</h3><ul><li><b>日出</b>：翻出今日危險；第 1、3、5、7 天有日誌事件。</li><li><b>行動</b>：共 3 輪，每輪每人做一個行動。</li><li><b>黃昏</b>：先處理危險（打對策牌化解，否則受罰）→ 路人移動 → 洪水檢查（低於水位線的人出局）→ 手牌上限 6 張。</li></ul>' +
+    '<h3>一天的流程</h3><ul><li><b>日出</b>：翻出今日危險；第 1、3、5、7 天有日誌事件。</li><li><b>行動</b>：共 2 輪，每輪每人做一個行動；「搭建」不算行動，搭好一層後還可以再做一個行動。</li><li><b>黃昏</b>：先處理危險（打對策牌化解，否則受罰）→ 路人移動 → 洪水檢查（低於水位線的人出局）→ 手牌上限 6 張。</li></ul>' +
     '<h3>行動</h3><ul><li><b>補給</b>：抽 5 張補給牌，留 3 張。補給牌堆裡有資源牌（水、保暖、糧食）、裝備牌（頭燈、繩索），也有一部分對策牌（求生毯、雨衣、地圖、急救包）。</li><li><b>搜索</b>：逐張翻探索牌，可隨時收手；第 2 張陷阱出現，翻出的牌全丟。</li><li><b>搭路線</b>：用手牌上的圖示湊齊該層需求（自動選最省的組合）。第 2、3 層要有〔頭燈〕，第 4、5 層要有〔繩索〕：裝備只要握在手上就算數，搭完不會用掉，用不到時可以「幫助」交給隊友。</li><li><b>為什麼要這兩樣裝備</b>：〔頭燈〕是登山必備裝備，山區天黑得早、起霧時林下很暗，天黑前到不了目的地也能看清路，記得帶備用電池。〔繩索〕對應台灣山區崩塌地、碎石坡與陡峭岩段常見的「拉繩路段」：先確認繩子固定牢靠、一次一人通過、保持三點不動一點動，不要整個人吊在繩上。完成第 5 層會領一個床位。</li><li><b>幫助</b>：交 1 張牌給別人，善意 +1；每天最多 2 次。</li><li><b>讓位</b>：有床位的人把床位讓給第 5 層還沒床的人，成為英雄。</li></ul>' +
     '<h3>五位隊員與專長</h3><div class="rolegrid">' + E.ROLES.map(r => '<div><span></span><span><b>' + r.name + '</b>　' + r.title + '</span><span class="why">' + esc(r.why) + '</span><span class="pw">專長：' + esc(r.power) + '</span></div>').join('') + '</div><p class="dim">每局隨機抽到其中 2–5 位，各自的專長只對自己有效。</p>' +
     '<h3>各層需求</h3><table><tr><th>層</th><th>地帶</th><th>需求</th></tr>' + E.LAYERS.map((L, i) => '<tr><td>' + (i + 1) + '</td><td>' + L.zone + '<br><span class="dim">' + L.alt + '</span></td><td>' + needChips(L.need) + '</td></tr>').join('') + '</table>' +
