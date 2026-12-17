@@ -294,6 +294,15 @@ button.pcard.has-art{padding:0 4px 5px}
 .spm text{font-size:6.3px;fill:#fff;stroke:rgba(10,30,30,.75);stroke-width:1.7px;paint-order:stroke;font-weight:600}
 .spm .rim{fill:none;stroke:#fff;stroke-width:1.3}
 .enl{display:block;font-size:12px;color:var(--muted);margin:1px 0 2px}.enl i{font-style:italic}
+.teamneed{margin:0 0 8px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.teamneed > b{color:var(--muted);font-weight:600}
+.tn-row{display:inline-flex;align-items:center;gap:5px}
+.needc.ok:not([class*=" t-"]){background:var(--good);opacity:.8}
+.tn-row .seat.av{flex:none}
+.tgbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.tgneed{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.tgbtn .want{font-size:12px;font-weight:700;color:var(--good,#2c7a4b)}
+.tgbtn.wantme{border-color:var(--good,#2c7a4b);box-shadow:0 0 0 2px color-mix(in srgb,var(--good,#2c7a4b) 35%,transparent)}
 .needhint{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font:500 13px var(--sans);color:var(--muted)}
 .needc{display:inline-flex;align-items:center;gap:2px;border-radius:5px;padding:1px 7px;font:700 13px var(--mono);color:var(--tagfg,#fff)}
 .needc .ic{width:13px;height:13px}
@@ -1550,6 +1559,26 @@ $('#hand').addEventListener('click', e => {
 /* ---------- 提示（輪到真人時） ---------- */
 function setPrompt(node) { $('#prompt').replaceChildren(node); }
 function clearPrompt() { ui.pick = null; ui.title = null; $('#prompt').replaceChildren(); }
+function missChips(q) {
+  if (!q || q.out) return '';
+  if (q.layer >= 5) return '<span class="dim">已到山屋</span>';
+  const nd = E.LAYERS[q.layer].need, have = {};
+  q.hand.forEach(c => { if (c.icons) for (const r in c.icons) have[r] = (have[r] || 0) + c.icons[r]; });
+  const miss = E.RES.filter(r => (nd[r] || 0) > (have[r] || 0));
+  if (!miss.length) return '<span class="needc ok">夠了✓</span>';
+  return miss.map(r => '<span class="needc t-' + r + '" title="缺' + E.RES_NAME[r] + '">' + ic(r) + '缺' + (nd[r] - (have[r] || 0)) + '</span>').join('');
+}
+function lacks(q, card) {
+  if (!q || q.out || q.layer >= 5 || !card || !card.icons) return false;
+  const nd = E.LAYERS[q.layer].need, have = {};
+  q.hand.forEach(c => { if (c.icons) for (const r in c.icons) have[r] = (have[r] || 0) + c.icons[r]; });
+  return Object.keys(card.icons).some(r => (nd[r] || 0) > (have[r] || 0));
+}
+function teamNeeds(me) {
+  const rows = G.players.filter(q => q !== me && !q.out).map(q => '<div class="tn-row">' + seatI(q.id, true).replace('<svg class="seat av"', '<svg class="seat av" width="20" height="20"') + '<b>' + esc(q.role.name) + '</b>' + missChips(q) + '</div>');
+  if (G.npc && G.npc.layer < 5) rows.push('<div class="tn-row"><b>路人</b><span class="dim">任何一張牌都能幫他多走一層</span></div>');
+  return rows.length ? '<div class="teamneed"><b>隊友還缺：</b>' + rows.join('') + '</div>' : '';
+}
 function needHint(p) {
   if (!p || p.out || p.layer >= 5 || !p.hand) return '';
   const nd = E.LAYERS[p.layer].need, have = { water: 0, warmth: 0, food: 0, lamp: 0, rope: 0 };
@@ -1569,7 +1598,7 @@ const PROMPTS = {
     function menu() {
       ui.pick = null; renderDock();
       const b = L.build, need = p.layer < 5 ? E.LAYERS[p.layer].need : null;
-      const el = h('<div><p class="lead">想做什麼？每輪只能做一個行動。</p><div class="acts">' +
+      const el = h('<div>' + teamNeeds(p) + '<p class="lead">想做什麼？每輪只能做一個行動。</p><div class="acts">' +
         '<button class="act" data-a="supply"' + (L.supply.ok ? '' : ' disabled') + '><b>補給</b><span>抽 ' + G.supplyDraw + ' 張補給牌，留下 ' + G.supplyKeep + ' 張（牌裡也有對策牌）</span></button>' +
         '<button class="act" data-a="search"' + (L.search.ok ? '' : ' disabled') + '><b>搜索</b><span>最多翻 ' + (L.search.max || 3) + ' 張探索牌；翻到第 2 張陷阱，翻出的牌全部丟失</span></button>' +
         '<button class="act" data-a="build"' + (b.ok ? '' : ' disabled') + '><b>搭第 ' + (p.layer + 1) + ' 層</b><span>' + (need ? needChips(need) : '') +
@@ -1589,11 +1618,14 @@ const PROMPTS = {
     function helpStep() {
       ui.pick = { max: 1, ids: new Set(), only: null, onChange: upd };
       renderDock();
-      const el = h('<div><p class="lead">先在上面點一張要送出的手牌，再選對象。</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
+      const el = h('<div><p class="lead">先在上面點一張要送出的手牌，再選對象。對方需要這張牌時，會標出「需要這張！」。</p><div class="btnrow tg"></div><div class="btnrow"><button class="btn" data-x="back">← 返回</button></div></div>');
       const tg = $('.tg', el);
-      L.help.targets.forEach(t => { const bt = h('<button class="btn" disabled data-to="' + t + '">' + targetLabel(t) + '</button>'); bt.onclick = () => { const id = [...ui.pick.ids][0]; res({ a: 'help', to: t === 'npc' ? 'npc' : +t, card: id }); }; tg.appendChild(bt); });
+      L.help.targets.forEach(t => { const bt = h('<button class="btn tgbtn" disabled data-to="' + t + '"><span>' + targetLabel(t) + '</span><span class="tgneed">' + (t === 'npc' ? '<span class="dim">任何牌都能幫他多走一層</span>' : missChips(G.players[t])) + '</span><span class="want" hidden>需要這張！</span></button>'); bt.onclick = () => { const id = [...ui.pick.ids][0]; res({ a: 'help', to: t === 'npc' ? 'npc' : +t, card: id }); }; tg.appendChild(bt); });
       $('[data-x=back]', el).onclick = menu;
-      function upd() { tg.querySelectorAll('button').forEach(b => b.disabled = ui.pick.ids.size !== 1); }
+      function upd() {
+        const id = [...ui.pick.ids][0], card = id != null ? p.hand.find(c => c.id === id) : null;
+        tg.querySelectorAll('button').forEach(b => { b.disabled = ui.pick.ids.size !== 1; const t = b.dataset.to; const w = card && t !== 'npc' && lacks(G.players[+t], card); b.classList.toggle('wantme', !!w); $('.want', b).hidden = !w; });
+      }
       setPrompt(el);
     }
     function targetStep(a, targets, msg) {
